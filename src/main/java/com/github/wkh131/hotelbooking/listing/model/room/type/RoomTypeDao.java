@@ -1,12 +1,14 @@
 package com.github.wkh131.hotelbooking.listing.model.room.type;
 
+import com.github.wkh131.hotelbooking.listing.v1.common.ModelDao;
+
 import java.util.Optional;
 
 /**
  * Data Access Object for {@link RoomType}.
  */
-public interface RoomTypeDao {
-    
+public interface RoomTypeDao extends ModelDao<RoomType> {
+
     /**
      * Finds a RoomType by ID.
      *

@@ -1,21 +1,34 @@
 package com.github.wkh131.hotelbooking.listing.v1;
 
 import com.github.wkh131.hotelbooking.listing.model.authz.AuthorizationService;
+import com.github.wkh131.hotelbooking.listing.model.contact.AddressLocation;
+import com.github.wkh131.hotelbooking.listing.model.contact.Contact;
+import com.github.wkh131.hotelbooking.listing.model.contact.GeoLocation;
+import com.github.wkh131.hotelbooking.listing.model.hotel.Rating;
 import com.github.wkh131.hotelbooking.listing.v1.common.ModelDao;
-import com.github.wkh131.hotelbooking.listing.v1.common.ProtoMapper;
-import com.github.wkh131.hotelbooking.listing.v1.common.ResourceStringsResolver;
-import com.github.wkh131.hotelbooking.listing.v1.common.create.CreateRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.create.CreateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.create.DefaultCreateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.delete.DefaultDeleteResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.delete.DeleteResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.get.DefaultGetResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.get.GetResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.update.DefaultUpdateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.update.UpdateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequest;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.create.DefaultCreateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DefaultDeleteResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DeleteResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.get.DefaultGetResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.get.GetResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.update.DefaultUpdateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateRequest;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.request.Resource;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.DefaultResourceNameExpert;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.ImmutableLinkedListNode;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.ProtoMapper;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.ResourceNameExpert;
+import com.google.type.LatLng;
+import com.google.type.PhoneNumber;
+import com.google.type.PostalAddress;
 import io.grpc.stub.StreamObserver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 /**
  * Hotel resource related implementation of methods in ListingService.
@@ -25,7 +38,7 @@ public class HotelServiceGrpc {
 
     private static final String RESOURCE_FIELD_NAME = "hotel";
 
-    private static final String RESOURCE_NAME_FORMAT = "hotels/%s";
+    private static final String COLLECTION_NAME = "hotels";
 
     private final GetResourceService<Hotel> getResourceService;
 
@@ -35,18 +48,27 @@ public class HotelServiceGrpc {
 
     private final DeleteResourceService deleteResourceService;
 
+    ProtoMapper<AddressLocation, PostalAddress> addressProtoMapper;
+
+    ProtoMapper<GeoLocation, LatLng> coordsProtoMapper;
+
+    ProtoMapper<String, PhoneNumber> phoneNumberProtoMapper;
+
+    ProtoMapper<Rating, HotelRating> ratingsProtoMapper;
+
     @Autowired
     public HotelServiceGrpc(final AuthorizationService authorizationService,
                             final ModelDao<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel> hotelDao) {
         final HotelProtoMapper hotelProtoMapper = new HotelProtoMapper();
-        final HotelResourceStringsResolver resourceStringsResolver = new HotelResourceStringsResolver();
+        final ResourceNameExpert resourceNameExpert = new DefaultResourceNameExpert(COLLECTION_NAME);
         this.getResourceService = new DefaultGetResourceService<>(authorizationService, hotelDao,
-                hotelProtoMapper);
+                resourceNameExpert, hotelProtoMapper);
         this.createResourceService = new DefaultCreateResourceService<>(authorizationService, hotelDao,
-                hotelProtoMapper, resourceStringsResolver);
+                resourceNameExpert, hotelProtoMapper);
         this.updateResourceService = new DefaultUpdateResourceService<>(authorizationService, hotelDao,
-                hotelProtoMapper, resourceStringsResolver);
-        this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, hotelDao);
+                resourceNameExpert, hotelProtoMapper);
+        this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, hotelDao,
+                resourceNameExpert);
     }
 
     public void getHotel(GetHotelRequest request, StreamObserver<Hotel> responseObserver) {
@@ -56,9 +78,9 @@ public class HotelServiceGrpc {
     public void createHotel(CreateHotelRequest request, StreamObserver<Hotel> responseObserver) {
         createResourceService.create(new CreateRequest<>() {
             @Override
-            public String getParent() {
+            public Optional<String> getParentNameOpt() {
                 // no parent node for partners
-                return "";
+                return Optional.of(request.getParent());
             }
 
             @Override
@@ -67,14 +89,49 @@ public class HotelServiceGrpc {
             }
 
             @Override
-            public Hotel getProto() {
-                return request.getHotel();
+            public String getFieldName() {
+                return RESOURCE_FIELD_NAME;
+            }
+
+            @Override
+            public Resource<Hotel> getResource() {
+                return new Resource<>() {
+                    @Override
+                    public String getName() {
+                        return request.getHotel().getName();
+                    }
+
+                    @Override
+                    public Hotel get() {
+                        return request.getHotel();
+                    }
+                };
             }
         }, responseObserver);
     }
 
     public void updateHotel(UpdateHotelRequest request, StreamObserver<Hotel> responseObserver) {
-        updateResourceService.update(request::getHotel, responseObserver);
+        updateResourceService.update(new UpdateRequest<>() {
+            @Override
+            public String getFieldName() {
+                return RESOURCE_FIELD_NAME;
+            }
+
+            @Override
+            public Resource<Hotel> getResource() {
+                return new Resource<>() {
+                    @Override
+                    public String getName() {
+                        return request.getHotel().getName();
+                    }
+
+                    @Override
+                    public Hotel get() {
+                        return request.getHotel();
+                    }
+                };
+            }
+        }, responseObserver);
     }
 
     public void deleteHotel(DeleteHotelRequest request,
@@ -85,39 +142,36 @@ public class HotelServiceGrpc {
     // TODO: move to search service
     public void searchHotels(SearchHotelsRequest request,
                              StreamObserver<SearchHotelsResponse> responseObserver) {
-
     }
 
-    private static class HotelProtoMapper implements ProtoMapper<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel, Hotel> {
+    private class HotelProtoMapper implements ProtoMapper<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel, Hotel> {
 
         @Override
-        public com.github.wkh131.hotelbooking.listing.model.hotel.Hotel fromProto(Hotel proto) {
-            String resourceName = proto.getName();
-            return null;
+        public com.github.wkh131.hotelbooking.listing.model.hotel.Hotel fromProto(Hotel proto,
+                                                                                  ImmutableLinkedListNode<String> fieldPath) {
+            String resourceName = "";
+            String partnerResourceName = "";
+            String title = "";
+            AddressLocation address = "";
+            GeoLocation geoLocation = "";
+            Contact contact = "";
+            Rating rating = "";
+            return new com.github.wkh131.hotelbooking.listing.model.hotel.Hotel(resourceName,
+                    partnerResourceName, title, address, geoLocation, contact, rating);
         }
 
         @Override
         public Hotel toProto(com.github.wkh131.hotelbooking.listing.model.hotel.Hotel rModel) {
-            String name = rModel.resourceName();
-            return null;
-        }
-    }
-
-    private static class HotelResourceStringsResolver implements ResourceStringsResolver<Hotel> {
-
-        @Override
-        public String getName(Hotel proto) {
-            return proto.getName();
-        }
-
-        @Override
-        public String getFieldName() {
-            return RESOURCE_FIELD_NAME;
-        }
-
-        @Override
-        public String makeName(String parentName, String resourceId) {
-            return parentName + String.format(RESOURCE_NAME_FORMAT, resourceId);
+            return Hotel.newBuilder()
+                        .setName(rModel.resourceName())
+                        .setTitle(rModel.title())
+                        .setPostalAddress(addressProtoMapper.toProto(rModel.address()))
+                        .setLocation(coordsProtoMapper.toProto(rModel.geoLocation()))
+                        .setPhoneNumber(phoneNumberProtoMapper.toProto(rModel.contact().phoneNumber()))
+                        // TODO: need to handle this many to many relationships when it's updated
+                        //.setAmenities()
+                        .setRating(ratingsProtoMapper.toProto(rModel.rating()))
+                        .build();
         }
     }
 }

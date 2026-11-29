@@ -1,4 +1,4 @@
-package com.github.wkh131.hotelbooking.listing.v1.common.delete;
+package com.github.wkh131.hotelbooking.listing.v1.common.method.delete;
 
 import com.google.protobuf.Empty;
 import io.grpc.stub.StreamObserver;
