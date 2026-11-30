@@ -1,9 +1,9 @@
 package com.github.wkh131.hotelbooking.listing.model.hotel;
 
+import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.contact.AddressLocation;
 import com.github.wkh131.hotelbooking.listing.model.contact.Contact;
 import com.github.wkh131.hotelbooking.listing.model.contact.GeoLocation;
-import com.github.wkh131.hotelbooking.listing.v1.common.ModelDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,7 +13,7 @@ import javax.sql.DataSource;
 import java.util.Optional;
 
 /**
- * Spring-JDBC implementation of {@link HotelDao}.
+ * Spring-JDBC implementation of {@link ModelDao<Hotel>}.
  */
 @Repository
 public class SpringJdbcHotelDao implements ModelDao<Hotel> {

@@ -1,8 +1,8 @@
 package com.github.wkh131.hotelbooking.listing.v1;
 
+import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
+import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.authz.AuthorizationService;
-import com.github.wkh131.hotelbooking.listing.model.room.type.RoomTypeDao;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.DefaultCreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DefaultDeleteResourceService;
@@ -10,12 +10,13 @@ import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DeleteReso
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.DefaultGetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.GetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.DefaultUpdateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.request.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.request.Resource;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.DefaultResourceNameExpert;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.ProtoMapper;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.ResourceNameExpert;
+import com.github.wkh131.hotelbooking.listing.v1.common.request.UpdateRequest;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.DefaultResourceNameExpert;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameExpert;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.proto.ProtoMapper;
 import io.grpc.stub.StreamObserver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -40,7 +41,7 @@ public class RoomTypeServiceGrpc {
 
     @Autowired
     public RoomTypeServiceGrpc(final AuthorizationService authorizationService,
-                               final RoomTypeDao roomTypeDao) {
+                               final ModelDao<com.github.wkh131.hotelbooking.listing.model.room.type.RoomType> roomTypeDao) {
         RoomTypeProtoMapper roomTypeProtoMapper = new RoomTypeProtoMapper();
         ResourceNameExpert resourceNameExpert = new DefaultResourceNameExpert(COLLECTION_NAME);
         this.getResourceService = new DefaultGetResourceService<>(authorizationService, roomTypeDao,
@@ -74,7 +75,7 @@ public class RoomTypeServiceGrpc {
             }
 
             @Override
-            public String getFieldName() {
+            public String getResourceFieldName() {
                 return RESOURCE_FIELD_NAME;
             }
 
@@ -98,7 +99,7 @@ public class RoomTypeServiceGrpc {
     public void updateRoomType(UpdateRoomTypeRequest request, StreamObserver<RoomType> responseObserver) {
         updateResourceService.update(new UpdateRequest<>() {
             @Override
-            public String getFieldName() {
+            public String getResourceFieldName() {
                 return RESOURCE_FIELD_NAME;
             }
 
@@ -127,7 +128,8 @@ public class RoomTypeServiceGrpc {
     private static class RoomTypeProtoMapper implements ProtoMapper<com.github.wkh131.hotelbooking.listing.model.room.type.RoomType, RoomType> {
 
         @Override
-        public com.github.wkh131.hotelbooking.listing.model.room.type.RoomType fromProto(RoomType proto) {
+        public com.github.wkh131.hotelbooking.listing.model.room.type.RoomType fromProto(RoomType proto,
+                                                                                         Optional<ImmutableLinkedListNode<String>> fieldPathOpt) {
             return null;
         }
 

@@ -1,6 +1,4 @@
-package com.github.wkh131.hotelbooking.listing.v1.common.method.get;
-
-import com.github.wkh131.hotelbooking.listing.v1.common.request.NameRequest;
+package com.github.wkh131.hotelbooking.listing.v1.common.request;
 
 /**
  * A GetResourceRequest in a get method.

@@ -18,8 +18,7 @@ public class PhotoServiceGrpc {
     public void getPhoto(GetPhotoRequest request, StreamObserver<Photo> responseObserver) {
     }
 
-    public void listPhotos(ListPhotosRequest request,
-                           StreamObserver<ListPhotosResponse> responseObserver) {
+    public void listPhotos(ListPhotosRequest request, StreamObserver<ListPhotosResponse> responseObserver) {
     }
 
     public void createPhoto(CreatePhotoRequest request, StreamObserver<Photo> responseObserver) {

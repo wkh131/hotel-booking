@@ -1,7 +1,4 @@
-package com.github.wkh131.hotelbooking.listing.v1.common.method.create;
-
-import com.github.wkh131.hotelbooking.listing.v1.common.request.ResourceRequest;
-import org.jspecify.annotations.NullMarked;
+package com.github.wkh131.hotelbooking.listing.v1.common.request;
 
 import java.util.Optional;
 
@@ -14,7 +11,6 @@ import java.util.Optional;
  *
  * @param <R> the resource message that will be created.
  */
-@NullMarked
 public interface CreateRequest<R> extends ResourceRequest<R> {
 
     /**
@@ -24,6 +20,14 @@ public interface CreateRequest<R> extends ResourceRequest<R> {
      * @return the non-empty ID of the parent if it can have one, otherwise empty.
      */
     Optional<String> getParentNameOpt();
+
+    /**
+     * Gets the field name of the id field.
+     * @return the field name.
+     */
+    default String getIdFieldName() {
+        return getResourceFieldName() + "_id";
+    }
 
     /**
      * Gets the ID of the resource being created.

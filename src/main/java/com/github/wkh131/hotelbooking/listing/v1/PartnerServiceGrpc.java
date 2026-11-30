@@ -1,10 +1,12 @@
 package com.github.wkh131.hotelbooking.listing.v1;
 
+import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
+import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.authz.AuthorizationService;
 import com.github.wkh131.hotelbooking.listing.model.contact.AddressLocation;
 import com.github.wkh131.hotelbooking.listing.model.contact.Contact;
-import com.github.wkh131.hotelbooking.listing.v1.common.ModelDao;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequest;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequestMapper;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequestValidator;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.DefaultCreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DefaultDeleteResourceService;
@@ -12,17 +14,19 @@ import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DeleteReso
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.DefaultGetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.GetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.DefaultUpdateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.request.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.request.Resource;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.DefaultResourceNameExpert;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.ImmutableLinkedListNode;
+import com.github.wkh131.hotelbooking.listing.v1.common.request.UpdateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.validation.ProtoMapper;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.ResourceNameExpert;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.DefaultResourceNameExpert;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameExpert;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameResolver;
 import com.google.type.PhoneNumber;
 import com.google.type.PostalAddress;
 import io.grpc.StatusException;
 import io.grpc.stub.StreamObserver;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -46,21 +50,26 @@ public class PartnerServiceGrpc {
 
     private final DeleteResourceService deleteResourceService;
 
-    ProtoMapper<AddressLocation, PostalAddress> addressProtoMapper;
+    com.github.wkh131.hotelbooking.listing.v1.common.validation.proto.ProtoMapper<AddressLocation,
+            PostalAddress> addressProtoMapper;
 
-    ProtoMapper<String, PhoneNumber> phoneNumberProtoMapper;
+    com.github.wkh131.hotelbooking.listing.v1.common.validation.proto.ProtoMapper<String, PhoneNumber> phoneNumberProtoMapper;
 
     @Autowired
     public PartnerServiceGrpc(final AuthorizationService authorizationService,
                               final ModelDao<com.github.wkh131.hotelbooking.listing.model.partner.Partner> partnerDao,
-                              ProtoMapper<AddressLocation, PostalAddress> addressProtoMapper,
-                              ProtoMapper<String, PhoneNumber> phoneNumberProtoMapper) {
-        DefaultPartnerProtoMapper partnerProtoMapper = new DefaultPartnerProtoMapper();
+                              com.github.wkh131.hotelbooking.listing.v1.common.validation.proto.ProtoMapper<AddressLocation, PostalAddress> addressProtoMapper,
+                              com.github.wkh131.hotelbooking.listing.v1.common.validation.proto.ProtoMapper<String, PhoneNumber> phoneNumberProtoMapper) {
+        PartnerProtoMapper partnerProtoMapper = new PartnerProtoMapper();
         ResourceNameExpert resourceNameExpert = new DefaultResourceNameExpert(COLLECTION_NAME);
         this.getResourceService = new DefaultGetResourceService<>(authorizationService, partnerDao,
                 resourceNameExpert, partnerProtoMapper);
+        CreateRequestValidator<Partner> createRequestValidator;
+        ResourceNameResolver resourceNameResolver;
+        CreateRequestMapper<com.github.wkh131.hotelbooking.listing.model.partner.Partner, Partner> createRequestMapper;
+        ProtoMapper<com.github.wkh131.hotelbooking.listing.model.partner.Partner, Partner> protoMapper;
         this.createResourceService = new DefaultCreateResourceService<>(authorizationService, partnerDao,
-                resourceNameExpert, partnerProtoMapper);
+                createRequestValidator, resourceNameResolver, createRequestMapper, protoMapper);
         this.updateResourceService = new DefaultUpdateResourceService<>(authorizationService, partnerDao,
                 resourceNameExpert, partnerProtoMapper);
         this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, partnerDao,
@@ -87,7 +96,7 @@ public class PartnerServiceGrpc {
             }
 
             @Override
-            public String getFieldName() {
+            public String getResourceFieldName() {
                 return RESOURCE_FIELD_NAME;
             }
 
@@ -108,10 +117,11 @@ public class PartnerServiceGrpc {
         }, responseObserver);
     }
 
-    public void updatePartner(UpdatePartnerRequest request, StreamObserver<Partner> responseObserver) {
-        updateResourceService.update(new UpdateRequest<Partner>() {
+    public void updatePartner(@NonNull UpdatePartnerRequest request,
+                              StreamObserver<Partner> responseObserver) {
+        updateResourceService.update(new UpdateRequest<>() {
             @Override
-            public String getFieldName() {
+            public String getResourceFieldName() {
                 return RESOURCE_FIELD_NAME;
             }
 
@@ -119,7 +129,7 @@ public class PartnerServiceGrpc {
             public Resource<Partner> getResource() {
                 return new Resource<>() {
                     @Override
-                    public String getName() {
+                    public @NonNull String getName() {
                         return request.getPartner().getName();
                     }
 
@@ -137,18 +147,19 @@ public class PartnerServiceGrpc {
         deleteResourceService.delete(request::getName, responseObserver);
     }
 
-    private class DefaultPartnerProtoMapper implements ProtoMapper<com.github.wkh131.hotelbooking.listing.model.partner.Partner, Partner> {
+    private class PartnerProtoMapper implements com.github.wkh131.hotelbooking.listing.v1.common.validation.proto.ProtoMapper<com.github.wkh131.hotelbooking.listing.model.partner.Partner, Partner> {
 
         @Override
         public com.github.wkh131.hotelbooking.listing.model.partner.Partner fromProto(Partner proto,
-                                                                                      ImmutableLinkedListNode<String> path) throws StatusException {
+                                                                                      Optional<ImmutableLinkedListNode<String>> fieldPathOpt) throws StatusException {
+            fieldPathOpt = fieldPathOpt.map(f -> f.prepend(RESOURCE_FIELD_NAME))
+                                       .or(() -> Optional.of(
+                                               ImmutableLinkedListNode.of(RESOURCE_FIELD_NAME)));
             String resourceName = proto.getName();
             String title = proto.getTitle();
-
-            String phoneNumber = proto.getPhoneNumber().toString();
+            AddressLocation location = addressProtoMapper.fromProto(proto.getPostalAddress(), fieldPathOpt);
+            String phoneNumber = phoneNumberProtoMapper.fromProto(proto.getPhoneNumber(), fieldPathOpt);
             String emailAddress = proto.getEmailAddress();
-            AddressLocation location = addressProtoMapper.fromProto(proto.getPostalAddress(),
-                    new ImmutableLinkedListNode<>(path, RESOURCE_FIELD_NAME));
             Contact contact = new Contact(phoneNumber, emailAddress);
             return new com.github.wkh131.hotelbooking.listing.model.partner.Partner(resourceName, title,
                     location, contact);

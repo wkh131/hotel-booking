@@ -1,8 +1,8 @@
 package com.github.wkh131.hotelbooking.listing.model.partner;
 
+import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.contact.AddressLocation;
 import com.github.wkh131.hotelbooking.listing.model.contact.Contact;
-import com.github.wkh131.hotelbooking.listing.v1.common.ModelDao;
 import com.google.common.base.Preconditions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -16,7 +16,7 @@ import java.sql.SQLTransientException;
 import java.util.Optional;
 
 /**
- * JDBC implementation of {@link PartnerDao}.
+ * JDBC implementation of {@link ModelDao<Partner>}.
  * RETRY LOGIC FOR DAOS DUE TO TRANSIENT SQL EXCEPTIONS SHOULD BE DONE IN THE SERVICE LAYER.
  */
 @Repository
@@ -48,6 +48,7 @@ public class JdbcPartnerDao implements ModelDao<Partner> {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sqlGetPartner)) {
             pstmt.setString(1, id);
+            System.out.println(pstmt.toString());
             ResultSet rs = pstmt.executeQuery();
             if (rs.next()) {
                 String title = rs.getString("title");
@@ -90,7 +91,7 @@ public class JdbcPartnerDao implements ModelDao<Partner> {
                                       postal_code,
                                       phone_number,
                                       email_address)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sqlCreatePartner)) {
@@ -171,6 +172,7 @@ public class JdbcPartnerDao implements ModelDao<Partner> {
         ps.setString(i++, partner.location().postalCode());
         ps.setString(i++, partner.contact().phoneNumber());
         ps.setString(i++, partner.contact().emailAddress());
+        System.out.println(ps.toString());
         return ps.executeUpdate();
     }
 }

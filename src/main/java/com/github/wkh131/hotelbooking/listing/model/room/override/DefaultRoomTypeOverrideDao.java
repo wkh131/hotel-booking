@@ -1,32 +1,33 @@
 package com.github.wkh131.hotelbooking.listing.model.room.override;
 
+import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 /**
- * Default implementation of {@link RoomTypeOverrideDao}.
+ * Default implementation of {@link ModelDao<RoomTypeOverride>}.
  */
 @Repository
-public class DefaultRoomTypeOverrideDao implements RoomTypeOverrideDao {
+public class DefaultRoomTypeOverrideDao implements ModelDao<RoomTypeOverride> {
     
     @Override
-    public Optional<RoomTypeOverride> findRoomTypeOverride(String id) {
+    public Optional<RoomTypeOverride> get(String id) {
         return Optional.empty();
     }
 
     @Override
-    public boolean createRoomTypeOverride(RoomTypeOverride roomTypeOverride) {
+    public boolean create(RoomTypeOverride rModel) {
         return false;
     }
 
     @Override
-    public boolean updateRoomTypeOverride(RoomTypeOverride roomTypeOverride) {
+    public boolean update(RoomTypeOverride rModel) {
         return false;
     }
 
     @Override
-    public boolean deleteRoomTypeOverride(String id) {
+    public boolean delete(String id) {
         return false;
     }
 }

@@ -15,8 +15,7 @@ public class HotelPolicyServiceGrpc {
         this.hotelPolicyDao = hotelPolicyDao;
     }
 
-    public void getHotelPolicy(GetHotelPolicyRequest request,
-                               StreamObserver<HotelPolicy> responseObserver) {
+    public void getHotelPolicy(GetHotelPolicyRequest request, StreamObserver<HotelPolicy> responseObserver) {
     }
 
     public void listHotelPolicies(ListHotelPoliciesRequest request,

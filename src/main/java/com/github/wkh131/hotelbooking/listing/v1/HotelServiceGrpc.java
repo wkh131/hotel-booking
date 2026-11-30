@@ -1,12 +1,12 @@
 package com.github.wkh131.hotelbooking.listing.v1;
 
+import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
+import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.authz.AuthorizationService;
 import com.github.wkh131.hotelbooking.listing.model.contact.AddressLocation;
 import com.github.wkh131.hotelbooking.listing.model.contact.Contact;
 import com.github.wkh131.hotelbooking.listing.model.contact.GeoLocation;
 import com.github.wkh131.hotelbooking.listing.model.hotel.Rating;
-import com.github.wkh131.hotelbooking.listing.v1.common.ModelDao;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.DefaultCreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DefaultDeleteResourceService;
@@ -14,16 +14,17 @@ import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DeleteReso
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.DefaultGetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.GetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.DefaultUpdateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.request.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.request.Resource;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.DefaultResourceNameExpert;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.ImmutableLinkedListNode;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.ProtoMapper;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.ResourceNameExpert;
+import com.github.wkh131.hotelbooking.listing.v1.common.request.UpdateRequest;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.DefaultResourceNameExpert;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameExpert;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.proto.ProtoMapper;
 import com.google.type.LatLng;
 import com.google.type.PhoneNumber;
 import com.google.type.PostalAddress;
+import io.grpc.StatusException;
 import io.grpc.stub.StreamObserver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -89,7 +90,7 @@ public class HotelServiceGrpc {
             }
 
             @Override
-            public String getFieldName() {
+            public String getResourceFieldName() {
                 return RESOURCE_FIELD_NAME;
             }
 
@@ -113,7 +114,7 @@ public class HotelServiceGrpc {
     public void updateHotel(UpdateHotelRequest request, StreamObserver<Hotel> responseObserver) {
         updateResourceService.update(new UpdateRequest<>() {
             @Override
-            public String getFieldName() {
+            public String getResourceFieldName() {
                 return RESOURCE_FIELD_NAME;
             }
 
@@ -148,14 +149,19 @@ public class HotelServiceGrpc {
 
         @Override
         public com.github.wkh131.hotelbooking.listing.model.hotel.Hotel fromProto(Hotel proto,
-                                                                                  ImmutableLinkedListNode<String> fieldPath) {
-            String resourceName = "";
-            String partnerResourceName = "";
-            String title = "";
-            AddressLocation address = "";
-            GeoLocation geoLocation = "";
-            Contact contact = "";
-            Rating rating = "";
+                                                                                  Optional<ImmutableLinkedListNode<String>> fieldPathOpt) throws StatusException {
+            fieldPathOpt = fieldPathOpt.map(f -> f.prepend(RESOURCE_FIELD_NAME))
+                                       .or(() -> Optional.of(
+                                               ImmutableLinkedListNode.of(RESOURCE_FIELD_NAME)));
+            String resourceName = proto.getName();
+            String partnerResourceName = proto.getName();
+            String title = proto.getTitle();
+            AddressLocation address = addressProtoMapper.fromProto(proto.getPostalAddress(), fieldPathOpt);
+            GeoLocation geoLocation = coordsProtoMapper.fromProto(proto.getLocation(), fieldPathOpt);
+            // TODO: add email?
+            Contact contact = new Contact(
+                    phoneNumberProtoMapper.fromProto(proto.getPhoneNumber(), fieldPathOpt), "");
+            Rating rating = ratingsProtoMapper.fromProto(proto.getRating(), fieldPathOpt);
             return new com.github.wkh131.hotelbooking.listing.model.hotel.Hotel(resourceName,
                     partnerResourceName, title, address, geoLocation, contact, rating);
         }

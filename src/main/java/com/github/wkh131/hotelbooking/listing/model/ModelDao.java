@@ -1,10 +1,9 @@
-package com.github.wkh131.hotelbooking.listing.v1.common;
+package com.github.wkh131.hotelbooking.listing.model;
 
 import java.util.Optional;
 
 /**
  * Data Access Object.
- * TODO: update docs
  */
 public interface ModelDao<M> {
 

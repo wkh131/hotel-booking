@@ -15,8 +15,7 @@ public class PolicyTypeServiceGrpc {
         this.policyTypeDao = policyTypeDao;
     }
 
-    public void getPolicyType(GetPolicyTypeRequest request,
-                              StreamObserver<PolicyType> responseObserver) {
+    public void getPolicyType(GetPolicyTypeRequest request, StreamObserver<PolicyType> responseObserver) {
     }
 
     public void listPolicyTypes(ListPolicyTypesRequest request,

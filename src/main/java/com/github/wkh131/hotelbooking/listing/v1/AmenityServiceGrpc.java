@@ -20,12 +20,10 @@ public class AmenityServiceGrpc {
                               StreamObserver<ListAmenitiesResponse> responseObserver) {
     }
 
-    public void createAmenity(CreateAmenityRequest request,
-                              StreamObserver<Amenity> responseObserver) {
+    public void createAmenity(CreateAmenityRequest request, StreamObserver<Amenity> responseObserver) {
     }
 
-    public void updateAmenity(UpdateAmenityRequest request,
-                              StreamObserver<Amenity> responseObserver) {
+    public void updateAmenity(UpdateAmenityRequest request, StreamObserver<Amenity> responseObserver) {
     }
 
     public void deleteAmenity(DeleteAmenityRequest request,

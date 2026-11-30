@@ -1,6 +1,4 @@
-package com.github.wkh131.hotelbooking.listing.v1.common.method.update;
-
-import com.github.wkh131.hotelbooking.listing.v1.common.request.ResourceRequest;
+package com.github.wkh131.hotelbooking.listing.v1.common.request;
 
 /**
  * An UpdateResourceRequest in an update method.

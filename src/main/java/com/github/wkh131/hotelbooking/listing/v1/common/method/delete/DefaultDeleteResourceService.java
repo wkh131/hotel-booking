@@ -1,13 +1,16 @@
 package com.github.wkh131.hotelbooking.listing.v1.common.method.delete;
 
+import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.authz.Action;
 import com.github.wkh131.hotelbooking.listing.model.authz.AuthorizationService;
-import com.github.wkh131.hotelbooking.listing.v1.common.ModelDao;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.ResourceNameExpert;
+import com.github.wkh131.hotelbooking.listing.v1.common.request.DeleteRequest;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameExpert;
 import com.google.protobuf.Empty;
 import io.grpc.Status;
 import io.grpc.StatusException;
 import io.grpc.stub.StreamObserver;
+
+import java.util.Optional;
 
 public class DefaultDeleteResourceService<M> implements DeleteResourceService {
 
@@ -29,7 +32,7 @@ public class DefaultDeleteResourceService<M> implements DeleteResourceService {
     public void delete(DeleteRequest request, StreamObserver<Empty> responseObserver) {
         try {
             // validate name
-            resourceNameExpert.validateResourceName(request.getName());
+            resourceNameExpert.validateResourceName(request.getName(), Optional.empty());
 
             // check authorization
             if (!authorizationService.isAuthorized(Action.MODIFY, request.getName())) {
