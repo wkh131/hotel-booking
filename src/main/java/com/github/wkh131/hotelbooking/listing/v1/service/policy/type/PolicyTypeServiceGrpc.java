@@ -1,4 +1,4 @@
-package com.github.wkh131.hotelbooking.listing.v1.service;
+package com.github.wkh131.hotelbooking.listing.v1.service.policy.type;
 
 import com.github.wkh131.hotelbooking.listing.model.policy.type.PolicyTypeDao;
 import com.github.wkh131.hotelbooking.listing.v1.CreatePolicyTypeRequest;

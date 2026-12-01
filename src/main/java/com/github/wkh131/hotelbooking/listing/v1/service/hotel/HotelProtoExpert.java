@@ -4,7 +4,8 @@ import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
 import com.github.wkh131.hotelbooking.listing.model.contact.AddressLocation;
 import com.github.wkh131.hotelbooking.listing.model.contact.Contact;
 import com.github.wkh131.hotelbooking.listing.model.contact.GeoLocation;
-import com.github.wkh131.hotelbooking.listing.model.hotel.Rating;
+import com.github.wkh131.hotelbooking.listing.model.hotel.HotelDto;
+import com.github.wkh131.hotelbooking.listing.model.hotel.RatingDto;
 import com.github.wkh131.hotelbooking.listing.v1.Hotel;
 import com.github.wkh131.hotelbooking.listing.v1.HotelRating;
 import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
@@ -51,10 +52,10 @@ abstract class HotelProtoExpert {
     public record HotelProtoMapper(ProtoMapper<AddressLocation, PostalAddress> addressProtoMapper,
                                    ProtoMapper<GeoLocation, LatLng> coordsProtoMapper,
                                    ProtoMapper<String, PhoneNumber> phoneNumberProtoMapper,
-                                   ProtoMapper<Rating, HotelRating> ratingsProtoMapper) implements ResourceMapper<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel, Hotel> {
+                                   ProtoMapper<RatingDto, HotelRating> ratingsProtoMapper) implements ResourceMapper<HotelDto, Hotel> {
 
         @Override
-        public com.github.wkh131.hotelbooking.listing.model.hotel.Hotel fromProto(Hotel proto) {
+        public HotelDto fromProto(Hotel proto) {
             String resourceName = proto.getName();
             String partnerResourceName = proto.getName();
             String title = proto.getTitle();
@@ -62,13 +63,13 @@ abstract class HotelProtoExpert {
             GeoLocation geoLocation = coordsProtoMapper.fromProto(proto.getLocation());
             // TODO: add email?
             Contact contact = new Contact(phoneNumberProtoMapper.fromProto(proto.getPhoneNumber()), "");
-            Rating rating = ratingsProtoMapper.fromProto(proto.getRating());
-            return new com.github.wkh131.hotelbooking.listing.model.hotel.Hotel(resourceName,
-                    partnerResourceName, title, address, geoLocation, contact, rating);
+            RatingDto ratingDto = ratingsProtoMapper.fromProto(proto.getRating());
+            return new HotelDto(resourceName, partnerResourceName, title, address, geoLocation, contact,
+                    ratingDto);
         }
 
         @Override
-        public Hotel toProto(com.github.wkh131.hotelbooking.listing.model.hotel.Hotel rModel) {
+        public Hotel toProto(HotelDto rModel) {
             return Hotel.newBuilder()
                         .setName(rModel.resourceName())
                         .setTitle(rModel.title())
@@ -77,7 +78,7 @@ abstract class HotelProtoExpert {
                         .setPhoneNumber(phoneNumberProtoMapper.toProto(rModel.contact().phoneNumber()))
                         // TODO: need to handle this many to many relationships when it's updated
                         //.setAmenities()
-                        .setRating(ratingsProtoMapper.toProto(rModel.rating()))
+                        .setRating(ratingsProtoMapper.toProto(rModel.ratingDto()))
                         .build();
         }
 

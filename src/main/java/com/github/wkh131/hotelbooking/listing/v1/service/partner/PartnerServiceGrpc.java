@@ -50,17 +50,17 @@ public class PartnerServiceGrpc {
     public PartnerServiceGrpc(final AuthorizationService authorizationService,
                               final CreateResourceServiceFactory<PartnerDto, Partner> createResourceServiceFactory,
                               final UpdateResourceServiceFactory<PartnerDto, Partner> updateResourceServiceFactory,
-                              final ModelDao<PartnerDto> partnerDao,
+                              final ModelDao<PartnerDto> modelDao,
                               final ProtoValidatorFactory<Partner> protoValidatorFactory,
                               final ResourceNameValidatorFactory resourceNameValidatorFactory,
                               final ResourceMapper<PartnerDto, Partner> resourceMapper) {
-        this.getResourceService = new DefaultGetResourceService<>(authorizationService, partnerDao,
+        this.getResourceService = new DefaultGetResourceService<>(authorizationService, modelDao,
                 resourceNameValidatorFactory, resourceMapper);
         this.createResourceService = createResourceServiceFactory.getCreateResourceService(COLLECTION_NAME,
-                partnerDao, protoValidatorFactory, resourceMapper);
-        this.updateResourceService = updateResourceServiceFactory.getCreateResourceService(partnerDao,
+                modelDao, protoValidatorFactory, resourceMapper);
+        this.updateResourceService = updateResourceServiceFactory.getUpdateResourceService(modelDao,
                 resourceMapper);
-        this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, partnerDao,
+        this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, modelDao,
                 resourceNameValidatorFactory);
     }
 

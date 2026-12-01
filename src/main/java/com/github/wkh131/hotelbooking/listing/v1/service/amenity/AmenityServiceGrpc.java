@@ -1,4 +1,4 @@
-package com.github.wkh131.hotelbooking.listing.v1.service;
+package com.github.wkh131.hotelbooking.listing.v1.service.amenity;
 
 import com.github.wkh131.hotelbooking.listing.model.amenity.AmenityDao;
 import com.github.wkh131.hotelbooking.listing.v1.Amenity;

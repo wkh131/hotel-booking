@@ -2,6 +2,7 @@ package com.github.wkh131.hotelbooking.listing.v1.service.hotel;
 
 import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.authz.AuthorizationService;
+import com.github.wkh131.hotelbooking.listing.model.hotel.HotelDto;
 import com.github.wkh131.hotelbooking.listing.v1.CreateHotelRequest;
 import com.github.wkh131.hotelbooking.listing.v1.DeleteHotelRequest;
 import com.github.wkh131.hotelbooking.listing.v1.GetHotelRequest;
@@ -48,18 +49,17 @@ public class HotelServiceGrpc {
 
     @Autowired
     public HotelServiceGrpc(final AuthorizationService authorizationService,
-                            final CreateResourceServiceFactory<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel, Hotel> createResourceServiceFactory,
-                            final UpdateResourceServiceFactory<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel, Hotel> updateResourceServiceFactory,
-                            final ModelDao<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel> hotelDao,
+                            final CreateResourceServiceFactory<HotelDto, Hotel> createResourceServiceFactory,
+                            final UpdateResourceServiceFactory<HotelDto, Hotel> updateResourceServiceFactory,
+                            final ModelDao<HotelDto> hotelDao,
                             final ProtoValidatorFactory<Hotel> protoValidatorFactory,
                             final ResourceNameValidatorFactory resourceNameValidatorFactory,
-                            final ResourceMapper<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel,
-                                    Hotel> resourceMapper) {
+                            final ResourceMapper<HotelDto, Hotel> resourceMapper) {
         this.getResourceService = new DefaultGetResourceService<>(authorizationService, hotelDao,
                 resourceNameValidatorFactory, resourceMapper);
         this.createResourceService = createResourceServiceFactory.getCreateResourceService(COLLECTION_NAME,
                 hotelDao, protoValidatorFactory, resourceMapper);
-        this.updateResourceService = updateResourceServiceFactory.getCreateResourceService(hotelDao,
+        this.updateResourceService = updateResourceServiceFactory.getUpdateResourceService(hotelDao,
                 resourceMapper);
         this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, hotelDao,
                 resourceNameValidatorFactory);

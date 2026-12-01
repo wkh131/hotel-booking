@@ -13,10 +13,10 @@ import javax.sql.DataSource;
 import java.util.Optional;
 
 /**
- * Spring-JDBC implementation of {@link ModelDao<Hotel>}.
+ * Spring-JDBC implementation of {@link ModelDao<HotelDto>}.
  */
 @Repository
-public class SpringJdbcHotelDao implements ModelDao<Hotel> {
+public class SpringJdbcHotelDao implements ModelDao<HotelDto> {
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -26,7 +26,7 @@ public class SpringJdbcHotelDao implements ModelDao<Hotel> {
     }
 
     @Override
-    public Optional<Hotel> get(String id) {
+    public Optional<HotelDto> get(String id) {
         final String sqlGetHotel = """
                 select partners.resource_name as partners_resource_name,
                        hotels.title,
@@ -46,7 +46,7 @@ public class SpringJdbcHotelDao implements ModelDao<Hotel> {
                               using (partner_id)
                 where hotels.resource_name = ?
                 """;
-        Hotel hotel = jdbcTemplate.queryForObject(sqlGetHotel, (resultSet, rowNum) -> {
+        HotelDto hotelDto = jdbcTemplate.queryForObject(sqlGetHotel, (resultSet, rowNum) -> {
             String partnerResourceName = resultSet.getString("partner_resource_name");
             String title = resultSet.getString("title");
             String addressLine = resultSet.getString("address_line");
@@ -60,20 +60,17 @@ public class SpringJdbcHotelDao implements ModelDao<Hotel> {
             float longitude = resultSet.getFloat("longitude");
             float ratingValue = resultSet.getFloat("rating_value");
             float ratingOutOf = resultSet.getFloat("rating_out_of");
-            Rating rating = new Rating("", ratingValue, ratingOutOf);
-            return new Hotel(id, partnerResourceName, title,
+            RatingDto ratingDto = new RatingDto("", ratingValue, ratingOutOf);
+            return new HotelDto(id, partnerResourceName, title,
                     new AddressLocation(addressLine, locality, countryCode, countryCode1, postalCode),
-                    new GeoLocation(latitude, longitude), new Contact(phoneNumber, emailAddress), rating);
+                    new GeoLocation(latitude, longitude), new Contact(phoneNumber, emailAddress), ratingDto);
         }, id);
-        return Optional.ofNullable(hotel);
+        return Optional.ofNullable(hotelDto);
     }
 
     @Override
-    public boolean create(Hotel hotel) {
+    public boolean create(HotelDto hotelDto) {
         final String sqlCreateHotel = """
-                with pval as (select partner_id
-                              from partners
-                              where resource_name = ?)
                 insert
                 into hotels(resource_name,
                             partner_id,
@@ -89,16 +86,20 @@ public class SpringJdbcHotelDao implements ModelDao<Hotel> {
                             longitude,
                             rating_value,
                             rating_out_of)
+                with pval as (select partner_id
+                              from partners
+                              where resource_name = ?)
                 select ?, partner_id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                 from pval
                 """;
         try {
-            this.jdbcTemplate.update(sqlCreateHotel, hotel.partnerResourceName(), hotel.resourceName(),
-                    hotel.title(), hotel.address().addressLine(), hotel.address().locality(),
-                    hotel.address().stateProvince(), hotel.address().countryCode(),
-                    hotel.address().postalCode(), hotel.contact().phoneNumber(),
-                    hotel.contact().emailAddress(), hotel.geoLocation().latitude(),
-                    hotel.geoLocation().longitude(), hotel.rating().value(), hotel.rating().outOf());
+            this.jdbcTemplate.update(sqlCreateHotel, hotelDto.partnerResourceName(), hotelDto.resourceName(),
+                    hotelDto.title(), hotelDto.address().addressLine(), hotelDto.address().locality(),
+                    hotelDto.address().stateProvince(), hotelDto.address().countryCode(),
+                    hotelDto.address().postalCode(), hotelDto.contact().phoneNumber(),
+                    hotelDto.contact().emailAddress(), hotelDto.geoLocation().latitude(),
+                    hotelDto.geoLocation().longitude(), hotelDto.ratingDto().value(),
+                    hotelDto.ratingDto().outOf());
             return true;
         } catch (DuplicateKeyException e) {
             return false;
@@ -106,7 +107,7 @@ public class SpringJdbcHotelDao implements ModelDao<Hotel> {
     }
 
     @Override
-    public boolean update(Hotel hotel) {
+    public boolean update(HotelDto hotelDto) {
         final String sqlUpdateHotel = """
                 update hotels
                 set title          = ?,
@@ -123,12 +124,13 @@ public class SpringJdbcHotelDao implements ModelDao<Hotel> {
                     rating_out_of  = ?
                 where resource_name = ?
                 """;
-        int updateCount = this.jdbcTemplate.update(sqlUpdateHotel, hotel.title(),
-                hotel.address().addressLine(), hotel.address().locality(), hotel.address().stateProvince(),
-                hotel.address().countryCode(), hotel.address().postalCode(), hotel.contact().phoneNumber(),
-                hotel.contact().emailAddress(), hotel.geoLocation().latitude(),
-                hotel.geoLocation().longitude(), hotel.rating().value(), hotel.rating().outOf(),
-                hotel.resourceName());
+        int updateCount = this.jdbcTemplate.update(sqlUpdateHotel, hotelDto.title(),
+                hotelDto.address().addressLine(), hotelDto.address().locality(),
+                hotelDto.address().stateProvince(), hotelDto.address().countryCode(),
+                hotelDto.address().postalCode(), hotelDto.contact().phoneNumber(),
+                hotelDto.contact().emailAddress(), hotelDto.geoLocation().latitude(),
+                hotelDto.geoLocation().longitude(), hotelDto.ratingDto().value(),
+                hotelDto.ratingDto().outOf(), hotelDto.resourceName());
         return updateCount == 1;
     }
 

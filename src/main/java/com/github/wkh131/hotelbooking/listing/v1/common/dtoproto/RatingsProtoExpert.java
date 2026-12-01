@@ -1,7 +1,7 @@
 package com.github.wkh131.hotelbooking.listing.v1.common.dtoproto;
 
 import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
-import com.github.wkh131.hotelbooking.listing.model.hotel.Rating;
+import com.github.wkh131.hotelbooking.listing.model.hotel.RatingDto;
 import com.github.wkh131.hotelbooking.listing.v1.HotelRating;
 import io.grpc.StatusException;
 import org.springframework.stereotype.Component;
@@ -33,15 +33,15 @@ public abstract class RatingsProtoExpert {
     }
 
     @Component
-    public record RatingsProtoMapper() implements ResourceMapper<Rating, HotelRating> {
+    public record RatingsProtoMapper() implements ResourceMapper<RatingDto, HotelRating> {
 
         @Override
-        public Rating fromProto(HotelRating proto) {
-            return new Rating(proto.getName(), proto.getRating(), proto.getOutOf());
+        public RatingDto fromProto(HotelRating proto) {
+            return new RatingDto(proto.getName(), proto.getRating(), proto.getOutOf());
         }
 
         @Override
-        public HotelRating toProto(Rating rModel) {
+        public HotelRating toProto(RatingDto rModel) {
             return HotelRating.newBuilder()
                               .setName(rModel.resourceName())
                               .setRating(rModel.value())

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 public record UpdateResourceServiceFactory<T, Message>(AuthorizationService authorizationService,
                                                        ResourceNameValidatorFactory resourceNameValidatorFactory) {
 
-    public UpdateResourceService<Message> getCreateResourceService(ModelDao<T> modelDao,
+    public UpdateResourceService<Message> getUpdateResourceService(ModelDao<T> modelDao,
                                                                    ProtoMapper<T, Message> protoMapper) {
         UpdateRequestExpert<T, Message> updateRequestExpert = new UpdateRequestExpert<>();
         return new DefaultUpdateResourceService<>(authorizationService, modelDao, updateRequestExpert,

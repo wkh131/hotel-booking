@@ -10,17 +10,17 @@ import java.util.Optional;
 @Repository
 public class DefaultAmenityDao implements AmenityDao {
     @Override
-    public Optional<Amenity> findAmenity(String id) {
+    public Optional<AmenityDto> findAmenity(String id) {
         return Optional.empty();
     }
 
     @Override
-    public boolean createAmenity(Amenity amenity) {
+    public boolean createAmenity(AmenityDto amenityDto) {
         return false;
     }
 
     @Override
-    public boolean updateAmenity(Amenity amenity) {
+    public boolean updateAmenity(AmenityDto amenityDto) {
         return false;
     }
 

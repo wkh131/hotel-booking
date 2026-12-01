@@ -7,11 +7,6 @@ import io.grpc.StatusException;
  */
 public interface ResourceNameValidator {
 
-    public static final int MIN_ID_LENGTH_INC = 4;
-    public static final int MAX_ID_LENGTH_INC = 63;
-
-    public static final int MAX_LENGTH_RESOURCE_NAME = 2048;
-
     /**
      * Validates the resource name.
      * @param resourceName the resource name to validate.

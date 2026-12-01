@@ -9,12 +9,19 @@ import com.github.wkh131.hotelbooking.listing.v1.ListRoomTypesRequest;
 import com.github.wkh131.hotelbooking.listing.v1.ListRoomTypesResponse;
 import com.github.wkh131.hotelbooking.listing.v1.RoomType;
 import com.github.wkh131.hotelbooking.listing.v1.UpdateRoomTypeRequest;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidatorFactory;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ResourceMapper;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceServiceFactory;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DefaultDeleteResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DeleteResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.get.DefaultGetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.GetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateResourceServiceFactory;
+import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameValidatorFactory;
 import com.github.wkh131.hotelbooking.listing.v1.common.request.Resource;
 import io.grpc.stub.StreamObserver;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,39 +29,37 @@ import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
+import static com.github.wkh131.hotelbooking.listing.v1.service.room.type.RoomTypeProtoExpert.COLLECTION_NAME;
+import static com.github.wkh131.hotelbooking.listing.v1.service.room.type.RoomTypeProtoExpert.RESOURCE_TYPE_NAME;
+
 // TODO: Implement
 @Component
 public class RoomTypeServiceGrpc {
 
-    private static final String RESOURCE_FIELD_NAME = "partner";
+    private final GetResourceService<RoomType> getResourceService;
 
-    private static final String COLLECTION_NAME = "partners";
+    private final CreateResourceService<RoomType> createResourceService;
 
-    private final GetResourceService<RoomType> getResourceService = null;
+    private final UpdateResourceService<RoomType> updateResourceService;
 
-    private final CreateResourceService<RoomType> createResourceService = null;
-
-    private final UpdateResourceService<RoomType> updateResourceService = null;
-
-    private final DeleteResourceService deleteResourceService = null;
+    private final DeleteResourceService deleteResourceService;
 
     @Autowired
     public RoomTypeServiceGrpc(final AuthorizationService authorizationService,
-                               final ModelDao<com.github.wkh131.hotelbooking.listing.model.room.type.RoomType> roomTypeDao) {
-        //        RoomTypeProtoMapper roomTypeProtoMapper = new RoomTypeProtoMapper();
-        //        ResourceNameExpertDep resourceNameExpertDep = new DefaultResourceNameExpert
-        //        (COLLECTION_NAME);
-        //        this.getResourceService = new DefaultGetResourceService<>(authorizationService, roomTypeDao,
-        //                resourceNameExpertDep, roomTypeProtoMapper);
-        //        this.createResourceService = new DefaultCreateResourceService<>(authorizationService,
-        //        roomTypeDao,
-        //                resourceNameExpertDep, roomTypeProtoMapper);
-        //        this.updateResourceService = new DefaultUpdateResourceService<>(authorizationService,
-        //        roomTypeDao,
-        //                resourceNameExpertDep, roomTypeProtoMapper);
-        //        this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService,
-        //        roomTypeDao,
-        //                resourceNameExpertDep);
+                               final CreateResourceServiceFactory<com.github.wkh131.hotelbooking.listing.model.room.type.RoomType, RoomType> createResourceServiceFactory,
+                               final UpdateResourceServiceFactory<com.github.wkh131.hotelbooking.listing.model.room.type.RoomType, RoomType> updateResourceServiceFactory,
+                               final ModelDao<com.github.wkh131.hotelbooking.listing.model.room.type.RoomType> modelDao,
+                               final ProtoValidatorFactory<RoomType> protoValidatorFactory,
+                               final ResourceNameValidatorFactory resourceNameValidatorFactory,
+                               final ResourceMapper<com.github.wkh131.hotelbooking.listing.model.room.type.RoomType, RoomType> resourceMapper) {
+        this.getResourceService = new DefaultGetResourceService<>(authorizationService, modelDao,
+                resourceNameValidatorFactory, resourceMapper);
+        this.createResourceService = createResourceServiceFactory.getCreateResourceService(COLLECTION_NAME,
+                modelDao, protoValidatorFactory, resourceMapper);
+        this.updateResourceService = updateResourceServiceFactory.getUpdateResourceService(modelDao,
+                resourceMapper);
+        this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, modelDao,
+                resourceNameValidatorFactory);
     }
 
     public void getRoomType(GetRoomTypeRequest request, StreamObserver<RoomType> responseObserver) {
@@ -79,7 +84,7 @@ public class RoomTypeServiceGrpc {
 
             @Override
             public String getResourceFieldName() {
-                return RESOURCE_FIELD_NAME;
+                return RESOURCE_TYPE_NAME;
             }
 
             @Override
@@ -103,7 +108,7 @@ public class RoomTypeServiceGrpc {
         updateResourceService.update(new UpdateRequest<>() {
             @Override
             public String getResourceFieldName() {
-                return RESOURCE_FIELD_NAME;
+                return RESOURCE_TYPE_NAME;
             }
 
             @Override
@@ -127,20 +132,4 @@ public class RoomTypeServiceGrpc {
                                StreamObserver<com.google.protobuf.Empty> responseObserver) {
         deleteResourceService.delete(request::getName, responseObserver);
     }
-
-    //    private static class RoomTypeProtoMapper implements ProtoMapper<com.github.wkh131.hotelbooking
-    //    .listing.model.room.type.RoomType, RoomType> {
-    //
-    //        @Override
-    //        public com.github.wkh131.hotelbooking.listing.model.room.type.RoomType fromProto(RoomType proto,
-    //                                                                                         Optional<ImmutableLinkedListNode<String>> fieldPathOpt) {
-    //            return null;
-    //        }
-    //
-    //        @Override
-    //        public RoomType toProto(com.github.wkh131.hotelbooking.listing.model.room.type.RoomType
-    //        rModel) {
-    //            return null;
-    //        }
-    //    }
 }

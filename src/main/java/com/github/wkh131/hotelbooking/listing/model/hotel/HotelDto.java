@@ -13,13 +13,13 @@ import com.github.wkh131.hotelbooking.listing.model.contact.GeoLocation;
  * @param address the physical address of the hotel.
  * @param geoLocation the geocoordinates of the hotel.
  * @param contact the contact info of the hotel.
- * @param rating the star value of this hotel.
+ * @param ratingDto the star value of this hotel.
  */
-public record Hotel(String resourceName,
-                    String partnerResourceName,
-                    String title,
-                    AddressLocation address,
-                    GeoLocation geoLocation,
-                    Contact contact,
-                    Rating rating) {
+public record HotelDto(String resourceName,
+                       String partnerResourceName,
+                       String title,
+                       AddressLocation address,
+                       GeoLocation geoLocation,
+                       Contact contact,
+                       RatingDto ratingDto) {
 }

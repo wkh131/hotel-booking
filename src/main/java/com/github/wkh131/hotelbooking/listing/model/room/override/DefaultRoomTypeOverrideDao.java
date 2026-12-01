@@ -6,23 +6,23 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 /**
- * Default implementation of {@link ModelDao<RoomTypeOverride>}.
+ * Default implementation of {@link ModelDao<RoomTypeOverrideDto>}.
  */
 @Repository
-public class DefaultRoomTypeOverrideDao implements ModelDao<RoomTypeOverride> {
-    
+public class DefaultRoomTypeOverrideDao implements ModelDao<RoomTypeOverrideDto> {
+
     @Override
-    public Optional<RoomTypeOverride> get(String id) {
+    public Optional<RoomTypeOverrideDto> get(String id) {
         return Optional.empty();
     }
 
     @Override
-    public boolean create(RoomTypeOverride rModel) {
+    public boolean create(RoomTypeOverrideDto rModel) {
         return false;
     }
 
     @Override
-    public boolean update(RoomTypeOverride rModel) {
+    public boolean update(RoomTypeOverrideDto rModel) {
         return false;
     }
 

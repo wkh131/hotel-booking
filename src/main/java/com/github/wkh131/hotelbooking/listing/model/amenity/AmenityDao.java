@@ -3,7 +3,7 @@ package com.github.wkh131.hotelbooking.listing.model.amenity;
 import java.util.Optional;
 
 /**
- * Data Access Object for {@link Amenity}.
+ * Data Access Object for {@link AmenityDto}.
  */
 public interface AmenityDao {
 
@@ -13,23 +13,23 @@ public interface AmenityDao {
      * @param id the id of the Amenity.
      * @return an optional containing the Amenity, if found, otherwise empty.
      */
-    Optional<Amenity> findAmenity(String id);
+    Optional<AmenityDto> findAmenity(String id);
 
     /**
      * Creates an Amenity.
      *
-     * @param amenity the Amenity to create.
+     * @param amenityDto the Amenity to create.
      * @return true if not already existed and is created, otherwise false.
      */
-    boolean createAmenity(Amenity amenity);
+    boolean createAmenity(AmenityDto amenityDto);
 
     /**
      * Updates an Amenity.
      *
-     * @param amenity the value of the Amenity to update to.
+     * @param amenityDto the value of the Amenity to update to.
      * @return true if already existed and is updated, otherwise false.
      */
-    boolean updateAmenity(Amenity amenity);
+    boolean updateAmenity(AmenityDto amenityDto);
 
     /**
      * Deletes an Amenity.

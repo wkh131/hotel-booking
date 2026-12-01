@@ -13,6 +13,13 @@ import org.springframework.stereotype.Component;
 public record CreateResourceServiceFactory<T, Message>(AuthorizationService authorizationService,
                                                        ResourceNameValidatorFactory resourceNameValidatorFactory) {
 
+    /**
+     * @param collectionName the name of the collection that these resource types go under.
+     * @param modelDao data access for the resource.
+     * @param protoValidatorFactory validator to validate the messages.
+     * @param resourceMapper mapper for mapping between the message and model object.
+     * @return a {@link CreateResourceService} for handling resource creation.
+     */
     public CreateResourceService<Message> getCreateResourceService(String collectionName,
                                                                    ModelDao<T> modelDao,
                                                                    ProtoValidatorFactory<Message> protoValidatorFactory,
