@@ -8,7 +8,7 @@ import java.util.Optional;
 /**
  * Knows how to validate and create resource names.
  */
-public interface ResourceNameExpert {
+public interface ResourceNameExpertDep {
 
     /**
      * Validates that the resource name matches an expected pattern.

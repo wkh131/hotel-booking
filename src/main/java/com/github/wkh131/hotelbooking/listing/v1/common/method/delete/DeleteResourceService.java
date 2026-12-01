@@ -1,6 +1,5 @@
 package com.github.wkh131.hotelbooking.listing.v1.common.method.delete;
 
-import com.github.wkh131.hotelbooking.listing.v1.common.request.DeleteRequest;
 import com.google.protobuf.Empty;
 import io.grpc.stub.StreamObserver;
 

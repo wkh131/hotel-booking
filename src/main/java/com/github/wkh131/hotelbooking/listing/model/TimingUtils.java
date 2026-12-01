@@ -1,4 +1,4 @@
-package com.github.wkh131.hotelbooking.listing;
+package com.github.wkh131.hotelbooking.listing.model;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

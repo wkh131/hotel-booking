@@ -1,4 +1,6 @@
-package com.github.wkh131.hotelbooking.listing.v1.common.request;
+package com.github.wkh131.hotelbooking.listing.v1.common.method.delete;
+
+import com.github.wkh131.hotelbooking.listing.v1.common.request.NameRequest;
 
 /**
  * A DeleteResourceRequest in a delete method.

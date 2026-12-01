@@ -3,73 +3,59 @@ package com.github.wkh131.hotelbooking.listing.v1.common.method.create;
 import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.authz.Action;
 import com.github.wkh131.hotelbooking.listing.model.authz.AuthorizationService;
-import com.github.wkh131.hotelbooking.listing.v1.common.request.CreateRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.ProtoMapper;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameResolver;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
+import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameResolver;
 import io.grpc.Status;
 import io.grpc.StatusException;
 import io.grpc.stub.StreamObserver;
 
 /**
  * Default implementation of {@link CreateResourceService}.
- * @param <Model> the domain model object type corresponding to the resource.
- * @param <Proto> the resource message type.
+ * @param <T> the domain model object type corresponding to the resource.
+ * @param <Message> the resource message type.
  */
-public class DefaultCreateResourceService<Model, Proto> implements CreateResourceService<Proto> {
+public class DefaultCreateResourceService<T, Message> implements CreateResourceService<Message> {
 
     private final AuthorizationService authorizationService;
 
-    private final ModelDao<Model> resourceDao;
+    private final ModelDao<T> resourceDao;
 
-    private final CreateRequestValidator<Proto> requestValidator;
+    private final CreateRequestValidator<Message> requestValidator;
+
+    private final CreateRequestMapper<T, Message> requestMapper;
 
     private final ResourceNameResolver resourceNameResolver;
 
-    private final CreateRequestMapper<Model, Proto> requestMapper;
-
-    private final ProtoMapper<Model, Proto> protoMapper;
+    private final ProtoMapper<T, Message> protoMapper;
 
     public DefaultCreateResourceService(final AuthorizationService authorizationService,
-                                        final ModelDao<Model> resourceDao,
-                                        final CreateRequestValidator<Proto> requestValidator,
+                                        final ModelDao<T> resourceDao,
+                                        final CreateRequestValidator<Message> requestValidator,
+                                        final CreateRequestMapper<T, Message> requestMapper,
                                         final ResourceNameResolver resourceNameResolver,
-                                        final CreateRequestMapper<Model, Proto> requestMapper,
-                                        final ProtoMapper<Model, Proto> protoMapper) {
+                                        final ProtoMapper<T, Message> protoMapper) {
         this.authorizationService = authorizationService;
         this.resourceDao = resourceDao;
         this.requestValidator = requestValidator;
-        this.resourceNameResolver = resourceNameResolver;
         this.requestMapper = requestMapper;
+        this.resourceNameResolver = resourceNameResolver;
         this.protoMapper = protoMapper;
     }
 
     @Override
-    public void create(CreateRequest<Proto> request, StreamObserver<Proto> responseObserver) {
+    public void create(CreateRequest<Message> request, StreamObserver<Message> responseObserver) {
         try {
             requestValidator.validate(request);
-            //            // ensure resource field is set
-            //            ValidationUtils.validateResourceRequest(request);
-            //
-            //            // validate resource id
-            //            resourceNameExpert.validateResourceId(request.getId(),
-            //                    ImmutableLinkedListNode.of(request.getIdFieldName()));
-            //
-            //            // validate parent resource name if not top level resource
-            //            if (request.getParentNameOpt().isPresent()) {
-            //                resourceNameExpert.validateParentResourceName(request.getParentNameOpt().get(),
-            //                        Optional.empty());
-            //            }
-            //
-            //            String resourceName = resourceNameExpert.makeName(request.getParentNameOpt(),
-            //            request.getId());
+
             final String resourceName = resourceNameResolver.resolveName(request.getParentNameOpt(),
                     request.getId());
+
             if (!authorizationService.isAuthorized(Action.MODIFY, resourceName)) {
                 responseObserver.onError(Status.PERMISSION_DENIED.asRuntimeException());
             } else {
-                final Model rModel = requestMapper.fromRequest(request);
-                if (resourceDao.create(rModel)) {
-                    responseObserver.onNext(protoMapper.toProto(rModel));
+                final T rT = requestMapper.fromRequest(request);
+                if (resourceDao.create(rT)) {
+                    responseObserver.onNext(protoMapper.toProto(rT));
                     responseObserver.onCompleted();
                 } else {
                     // duplicate encountered

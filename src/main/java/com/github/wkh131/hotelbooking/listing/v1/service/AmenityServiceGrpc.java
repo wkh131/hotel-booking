@@ -1,6 +1,13 @@
-package com.github.wkh131.hotelbooking.listing.v1;
+package com.github.wkh131.hotelbooking.listing.v1.service;
 
 import com.github.wkh131.hotelbooking.listing.model.amenity.AmenityDao;
+import com.github.wkh131.hotelbooking.listing.v1.Amenity;
+import com.github.wkh131.hotelbooking.listing.v1.CreateAmenityRequest;
+import com.github.wkh131.hotelbooking.listing.v1.DeleteAmenityRequest;
+import com.github.wkh131.hotelbooking.listing.v1.GetAmenityRequest;
+import com.github.wkh131.hotelbooking.listing.v1.ListAmenitiesRequest;
+import com.github.wkh131.hotelbooking.listing.v1.ListAmenitiesResponse;
+import com.github.wkh131.hotelbooking.listing.v1.UpdateAmenityRequest;
 import io.grpc.stub.StreamObserver;
 import org.springframework.stereotype.Component;
 

@@ -1,50 +1,53 @@
 package com.github.wkh131.hotelbooking.listing.v1.common.method.get;
 
+import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
 import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.authz.Action;
 import com.github.wkh131.hotelbooking.listing.model.authz.AuthorizationService;
-import com.github.wkh131.hotelbooking.listing.v1.common.request.GetRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameExpert;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.proto.ProtoMapper;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
+import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameValidatorFactory;
 import io.grpc.Status;
 import io.grpc.StatusException;
 import io.grpc.stub.StreamObserver;
 
 import java.util.Optional;
 
-public class DefaultGetResourceService<M, R> implements GetResourceService<R> {
+public class DefaultGetResourceService<T, Message> implements GetResourceService<Message> {
+
+    private static final String NAME_FIELD = "name";
 
     private final AuthorizationService authorizationService;
 
-    private final ModelDao<M> resourceDao;
+    private final ModelDao<T> resourceDao;
 
-    private final ResourceNameExpert resourceNameExpert;
+    private final ResourceNameValidatorFactory resourceNameValidatorFactory;
 
-    private final ProtoMapper<M, R> protoMapper;
+    private final ProtoMapper<T, Message> protoMapper;
 
     public DefaultGetResourceService(final AuthorizationService authorizationService,
-                                     final ModelDao<M> resourceDao,
-
-                                     final ResourceNameExpert resourceNameExpert,
-                                     final ProtoMapper<M, R> protoMapper) {
+                                     final ModelDao<T> resourceDao,
+                                     final ResourceNameValidatorFactory resourceNameValidatorFactory,
+                                     final ProtoMapper<T, Message> protoMapper) {
         this.authorizationService = authorizationService;
         this.resourceDao = resourceDao;
-        this.resourceNameExpert = resourceNameExpert;
+        this.resourceNameValidatorFactory = resourceNameValidatorFactory;
         this.protoMapper = protoMapper;
     }
 
     @Override
-    public void get(GetRequest request, StreamObserver<R> responseObserver) {
+    public void get(GetRequest request, StreamObserver<Message> responseObserver) {
         try {
             // validate name
-            resourceNameExpert.validateResourceName(request.getName(), Optional.empty());
+            String resourceName = request.getName();
+            resourceNameValidatorFactory.getResourceNameValidator(
+                    Optional.of(ImmutableLinkedListNode.of(NAME_FIELD))).validateName(resourceName);
 
             // check authorization
-            if (!authorizationService.isAuthorized(Action.READ, request.getName())) {
+            if (!authorizationService.isAuthorized(Action.READ, resourceName)) {
                 responseObserver.onError(Status.PERMISSION_DENIED.asRuntimeException());
             } else {
                 // handle the request
-                Optional<R> resourceOpt = resourceDao.get(request.getName()).map(protoMapper::toProto);
+                Optional<Message> resourceOpt = resourceDao.get(resourceName).map(protoMapper::toProto);
                 if (resourceOpt.isPresent()) {
                     responseObserver.onNext(resourceOpt.get());
                     responseObserver.onCompleted();

@@ -1,6 +1,13 @@
-package com.github.wkh131.hotelbooking.listing.v1;
+package com.github.wkh131.hotelbooking.listing.v1.service;
 
 import com.github.wkh131.hotelbooking.listing.model.visualasset.photo.PhotoDao;
+import com.github.wkh131.hotelbooking.listing.v1.CreatePhotoRequest;
+import com.github.wkh131.hotelbooking.listing.v1.DeletePhotoRequest;
+import com.github.wkh131.hotelbooking.listing.v1.GetPhotoRequest;
+import com.github.wkh131.hotelbooking.listing.v1.ListPhotosRequest;
+import com.github.wkh131.hotelbooking.listing.v1.ListPhotosResponse;
+import com.github.wkh131.hotelbooking.listing.v1.Photo;
+import com.github.wkh131.hotelbooking.listing.v1.UpdatePhotoRequest;
 import io.grpc.stub.StreamObserver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;

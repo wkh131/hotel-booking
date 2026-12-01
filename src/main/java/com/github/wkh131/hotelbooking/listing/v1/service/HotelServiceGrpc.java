@@ -1,4 +1,4 @@
-package com.github.wkh131.hotelbooking.listing.v1;
+package com.github.wkh131.hotelbooking.listing.v1.service;
 
 import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
 import com.github.wkh131.hotelbooking.listing.model.ModelDao;
@@ -7,6 +7,16 @@ import com.github.wkh131.hotelbooking.listing.model.contact.AddressLocation;
 import com.github.wkh131.hotelbooking.listing.model.contact.Contact;
 import com.github.wkh131.hotelbooking.listing.model.contact.GeoLocation;
 import com.github.wkh131.hotelbooking.listing.model.hotel.Rating;
+import com.github.wkh131.hotelbooking.listing.v1.CreateHotelRequest;
+import com.github.wkh131.hotelbooking.listing.v1.DeleteHotelRequest;
+import com.github.wkh131.hotelbooking.listing.v1.GetHotelRequest;
+import com.github.wkh131.hotelbooking.listing.v1.Hotel;
+import com.github.wkh131.hotelbooking.listing.v1.HotelRating;
+import com.github.wkh131.hotelbooking.listing.v1.SearchHotelsRequest;
+import com.github.wkh131.hotelbooking.listing.v1.SearchHotelsResponse;
+import com.github.wkh131.hotelbooking.listing.v1.UpdateHotelRequest;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.DefaultCreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DefaultDeleteResourceService;
@@ -14,13 +24,10 @@ import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DeleteReso
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.DefaultGetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.GetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.DefaultUpdateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.request.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.request.Resource;
-import com.github.wkh131.hotelbooking.listing.v1.common.request.UpdateRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.DefaultResourceNameExpert;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameExpert;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.proto.ProtoMapper;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameExpertDep;
 import com.google.type.LatLng;
 import com.google.type.PhoneNumber;
 import com.google.type.PostalAddress;
@@ -61,15 +68,15 @@ public class HotelServiceGrpc {
     public HotelServiceGrpc(final AuthorizationService authorizationService,
                             final ModelDao<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel> hotelDao) {
         final HotelProtoMapper hotelProtoMapper = new HotelProtoMapper();
-        final ResourceNameExpert resourceNameExpert = new DefaultResourceNameExpert(COLLECTION_NAME);
+        final ResourceNameExpertDep resourceNameExpertDep = new DefaultResourceNameExpert(COLLECTION_NAME);
         this.getResourceService = new DefaultGetResourceService<>(authorizationService, hotelDao,
-                resourceNameExpert, hotelProtoMapper);
+                resourceNameExpertDep, hotelProtoMapper);
         this.createResourceService = new DefaultCreateResourceService<>(authorizationService, hotelDao,
-                resourceNameExpert, hotelProtoMapper);
+                resourceNameExpertDep, hotelProtoMapper);
         this.updateResourceService = new DefaultUpdateResourceService<>(authorizationService, hotelDao,
-                resourceNameExpert, hotelProtoMapper);
+                resourceNameExpertDep, hotelProtoMapper);
         this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, hotelDao,
-                resourceNameExpert);
+                resourceNameExpertDep);
     }
 
     public void getHotel(GetHotelRequest request, StreamObserver<Hotel> responseObserver) {
@@ -150,7 +157,7 @@ public class HotelServiceGrpc {
         @Override
         public com.github.wkh131.hotelbooking.listing.model.hotel.Hotel fromProto(Hotel proto,
                                                                                   Optional<ImmutableLinkedListNode<String>> fieldPathOpt) throws StatusException {
-            fieldPathOpt = fieldPathOpt.map(f -> f.prepend(RESOURCE_FIELD_NAME))
+            fieldPathOpt = fieldPathOpt.map(f -> f.addFirst(RESOURCE_FIELD_NAME))
                                        .or(() -> Optional.of(
                                                ImmutableLinkedListNode.of(RESOURCE_FIELD_NAME)));
             String resourceName = proto.getName();

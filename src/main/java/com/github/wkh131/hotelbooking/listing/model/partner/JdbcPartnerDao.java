@@ -16,11 +16,11 @@ import java.sql.SQLTransientException;
 import java.util.Optional;
 
 /**
- * JDBC implementation of {@link ModelDao<Partner>}.
+ * JDBC implementation of {@link ModelDao<PartnerDto>}.
  * RETRY LOGIC FOR DAOS DUE TO TRANSIENT SQL EXCEPTIONS SHOULD BE DONE IN THE SERVICE LAYER.
  */
 @Repository
-public class JdbcPartnerDao implements ModelDao<Partner> {
+public class JdbcPartnerDao implements ModelDao<PartnerDto> {
 
     private static final String SQL_UNIQUE_VIOLATION = "23505";
 
@@ -32,7 +32,7 @@ public class JdbcPartnerDao implements ModelDao<Partner> {
     }
 
     @Override
-    public Optional<Partner> get(String id) {
+    public Optional<PartnerDto> get(String id) {
         String sqlGetPartner = """
                 select title,
                        address_line,
@@ -62,7 +62,7 @@ public class JdbcPartnerDao implements ModelDao<Partner> {
                 AddressLocation location = new AddressLocation(addressLine, locality, stateProvince,
                         countryCode, postalCode);
                 Contact contact = new Contact(phoneNumber, emailAddress);
-                return Optional.of(new Partner(id, title, location, contact));
+                return Optional.of(new PartnerDto(id, title, location, contact));
             } else {
                 return Optional.empty();
             }
@@ -80,7 +80,7 @@ public class JdbcPartnerDao implements ModelDao<Partner> {
     // HOW DO WE DIFFERENTIATE BETWEEN DUPLICATE KEY AND TRANSACTION ROLLBACK? ROLLBACK CANT
     // HAPPEN HERE RIGHT SINCE THIS IS A PURE WRITE. DON'T KNOW ENOUGH SO ASSUME IT CAN.
     @Override
-    public boolean create(Partner partner) {
+    public boolean create(PartnerDto partnerDto) {
         String sqlCreatePartner = """
                 insert into partners (resource_name,
                                       title,
@@ -95,7 +95,7 @@ public class JdbcPartnerDao implements ModelDao<Partner> {
                 """;
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sqlCreatePartner)) {
-            int count = setParamsAndExecute(partner, ps);
+            int count = setParamsAndExecute(partnerDto, ps);
             Preconditions.checkState(count == 1, "expected to create exactly one partner");
             return true;
         } catch (SQLException e) {
@@ -113,7 +113,7 @@ public class JdbcPartnerDao implements ModelDao<Partner> {
 
     // SAME THING AS CREATE, NO SIDE EFFECTS AT THE MOMENT
     @Override
-    public boolean update(Partner partner) {
+    public boolean update(PartnerDto partnerDto) {
         final String sqlUpdatePartner = """
                 update partners
                 set title          = ?,
@@ -128,7 +128,7 @@ public class JdbcPartnerDao implements ModelDao<Partner> {
                 """;
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sqlUpdatePartner)) {
-            int count = setParamsAndExecute(partner, ps);
+            int count = setParamsAndExecute(partnerDto, ps);
             return switch (count) {
                 case 0 -> false;
                 case 1 -> true;
@@ -161,17 +161,17 @@ public class JdbcPartnerDao implements ModelDao<Partner> {
         }
     }
 
-    private int setParamsAndExecute(Partner partner, PreparedStatement ps) throws SQLException {
+    private int setParamsAndExecute(PartnerDto partnerDto, PreparedStatement ps) throws SQLException {
         int i = 1;
-        ps.setString(i++, partner.resourceName());
-        ps.setString(i++, partner.title());
-        ps.setString(i++, partner.location().addressLine());
-        ps.setString(i++, partner.location().locality());
-        ps.setString(i++, partner.location().stateProvince());
-        ps.setString(i++, partner.location().countryCode());
-        ps.setString(i++, partner.location().postalCode());
-        ps.setString(i++, partner.contact().phoneNumber());
-        ps.setString(i++, partner.contact().emailAddress());
+        ps.setString(i++, partnerDto.resourceName());
+        ps.setString(i++, partnerDto.title());
+        ps.setString(i++, partnerDto.location().addressLine());
+        ps.setString(i++, partnerDto.location().locality());
+        ps.setString(i++, partnerDto.location().stateProvince());
+        ps.setString(i++, partnerDto.location().countryCode());
+        ps.setString(i++, partnerDto.location().postalCode());
+        ps.setString(i++, partnerDto.contact().phoneNumber());
+        ps.setString(i++, partnerDto.contact().emailAddress());
         System.out.println(ps.toString());
         return ps.executeUpdate();
     }

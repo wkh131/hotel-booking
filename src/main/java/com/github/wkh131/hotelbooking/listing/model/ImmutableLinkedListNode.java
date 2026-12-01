@@ -8,13 +8,17 @@ package com.github.wkh131.hotelbooking.listing.model;
 public record ImmutableLinkedListNode<T>(ImmutableLinkedListNode<T> next, T item) {
 
     /**
-     * Initializes a single node item with no next node.
-     * @param newItem the item to store.
-     * @return the node.
+     * Initializes a sequence of nodes in the order of the inputs, so the first item will be the first node.
+     * @param items the items to store.
+     * @return the first node.
      * @param <T> the type of the item being stored.
      */
-    public static <T> ImmutableLinkedListNode<T> of(T newItem) {
-        return new ImmutableLinkedListNode<>(null, newItem);
+    public static <T> ImmutableLinkedListNode<T> of(T... items) {
+        ImmutableLinkedListNode curr = null;
+        for (int i = items.length - 1; i >= 0; i--) {
+            curr = new ImmutableLinkedListNode<>(curr, items[i]);
+        }
+        return curr;
     }
 
     /**
@@ -24,7 +28,7 @@ public record ImmutableLinkedListNode<T>(ImmutableLinkedListNode<T> next, T item
      * @param newItem the item to store in the new node.
      * @return the new node.
      */
-    public ImmutableLinkedListNode<T> prepend(T newItem) {
+    public ImmutableLinkedListNode<T> addFirst(T newItem) {
         return new ImmutableLinkedListNode<>(this, newItem);
     }
 
@@ -36,7 +40,7 @@ public record ImmutableLinkedListNode<T>(ImmutableLinkedListNode<T> next, T item
         ImmutableLinkedListNode<T> curr = next;
         ImmutableLinkedListNode<T> rev = of(item);
         while (curr != null) {
-            rev = rev.prepend(curr.item);
+            rev = rev.addFirst(curr.item);
             curr = curr.next;
         }
         return rev;

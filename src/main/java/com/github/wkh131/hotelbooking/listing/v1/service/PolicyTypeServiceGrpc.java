@@ -1,6 +1,13 @@
-package com.github.wkh131.hotelbooking.listing.v1;
+package com.github.wkh131.hotelbooking.listing.v1.service;
 
 import com.github.wkh131.hotelbooking.listing.model.policy.type.PolicyTypeDao;
+import com.github.wkh131.hotelbooking.listing.v1.CreatePolicyTypeRequest;
+import com.github.wkh131.hotelbooking.listing.v1.DeletePolicyTypeRequest;
+import com.github.wkh131.hotelbooking.listing.v1.GetPolicyTypeRequest;
+import com.github.wkh131.hotelbooking.listing.v1.ListPolicyTypesRequest;
+import com.github.wkh131.hotelbooking.listing.v1.ListPolicyTypesResponse;
+import com.github.wkh131.hotelbooking.listing.v1.PolicyType;
+import com.github.wkh131.hotelbooking.listing.v1.UpdatePolicyTypeRequest;
 import io.grpc.stub.StreamObserver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;

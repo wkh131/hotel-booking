@@ -1,63 +1,54 @@
 package com.github.wkh131.hotelbooking.listing.v1.common.method.update;
 
-import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
 import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.authz.Action;
 import com.github.wkh131.hotelbooking.listing.model.authz.AuthorizationService;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
 import com.github.wkh131.hotelbooking.listing.v1.common.request.Resource;
-import com.github.wkh131.hotelbooking.listing.v1.common.request.UpdateRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.ValidationUtils;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameExpert;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.proto.ProtoMapper;
 import io.grpc.Status;
 import io.grpc.StatusException;
 import io.grpc.stub.StreamObserver;
 
-import java.util.Optional;
-
-public class DefaultUpdateResourceService<M, R> implements UpdateResourceService<R> {
+public class DefaultUpdateResourceService<T, Message> implements UpdateResourceService<Message> {
 
     private final AuthorizationService authorizationService;
 
-    private final ModelDao<M> resourceDao;
+    private final ModelDao<T> resourceDao;
 
-    private final ResourceNameExpert resourceNameExpert;
+    private final UpdateRequestValidator<Message> requestValidator;
 
-    private final ProtoMapper<M, R> protoMapper;
+    private final UpdateRequestMapper<T, Message> requestMapper;
+
+    private final ProtoMapper<T, Message> protoMapper;
 
     public DefaultUpdateResourceService(final AuthorizationService authorizationService,
-                                        final ModelDao<M> resourceDao,
-                                        final ResourceNameExpert resourceNameExpert,
-                                        final ProtoMapper<M, R> protoMapper) {
+                                        final ModelDao<T> resourceDao,
+                                        final UpdateRequestValidator<Message> requestValidator,
+                                        final UpdateRequestMapper<T, Message> requestMapper,
+                                        final ProtoMapper<T, Message> protoMapper) {
         this.authorizationService = authorizationService;
         this.resourceDao = resourceDao;
-        this.resourceNameExpert = resourceNameExpert;
+        this.requestValidator = requestValidator;
+        this.requestMapper = requestMapper;
         this.protoMapper = protoMapper;
     }
 
     @Override
-    public void update(UpdateRequest<R> request, StreamObserver<R> responseObserver) {
+    public void update(UpdateRequest<Message> request, StreamObserver<Message> responseObserver) {
         try {
-            // ensure resource field is set
-            ValidationUtils.validateResourceRequest(request);
+            requestValidator.validate(request);
 
-            Resource<R> resource = request.getResource();
-            Optional<ImmutableLinkedListNode<String>> fieldPathOpt = Optional.of(
-                    ImmutableLinkedListNode.of(request.getResourceFieldName()));
-
-            // validate resource name
-            resourceNameExpert.validateResourceName(resource.getName(), fieldPathOpt);
-
+            Resource<Message> resource = request.getResource();
             // check authorization
             if (!authorizationService.isAuthorized(Action.MODIFY, resource.getName())) {
                 responseObserver.onError(Status.PERMISSION_DENIED.asRuntimeException());
             } else {
                 // validates and translates the protobuf message
-                M rModel = protoMapper.fromProto(resource.get(), fieldPathOpt);
+                T rModel = requestMapper.fromRequest(request);
 
                 // handle the update
                 if (resourceDao.update(rModel)) {
-                    responseObserver.onNext(protoMapper.toProto(rModel));
+                    responseObserver.onNext(requestMapper.toResponse(rModel));
                     responseObserver.onCompleted();
                 } else {
                     responseObserver.onError(Status.PERMISSION_DENIED.asRuntimeException());

@@ -1,49 +1,67 @@
 package com.github.wkh131.hotelbooking.listing.v1.common.method.create;
 
-import com.github.wkh131.hotelbooking.listing.v1.common.request.CreateRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.ProtoMapper;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameResolver;
+import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.DtoMapper;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidator;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidatorFactory;
+import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameResolver;
+import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameValidator;
+import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameValidatorFactory;
 import io.grpc.StatusException;
 
-public abstract class CreateRequestExpert<M, R> implements CreateRequestValidator<R>, CreateRequestMapper<M
-        , R> {
+import java.util.Optional;
 
-    private final ResourceNameValidator resourceNameValidator;
+public class CreateRequestExpert<T, Message> implements CreateRequestValidator<Message>,
+        CreateRequestMapper<T, Message> {
+
+    private static final String PARENT_NAME_FIELD = "parent";
+
+    private final ResourceNameValidatorFactory resourceNameValidatorFactory;
 
     private final ResourceNameResolver resourceNameResolver;
 
-    private final ProtoMapper<M, R> protoMapper;
+    private final ProtoValidatorFactory<Message> protoValidatorFactory;
 
-    private final ProtoValidator<R> protoValidator;
+    private final DtoMapper<T> dtoMapper;
 
-    public CreateRequestExpert(final ResourceNameValidator resourceNameValidator,
+    private final ProtoMapper<T, Message> protoMapper;
+
+    public CreateRequestExpert(final ResourceNameValidatorFactory resourceNameValidatorFactory,
                                final ResourceNameResolver resourceNameResolver,
-                               final ProtoValidator<R> protoValidator,
-                               final ProtoMapper<M, R> protoMapper) {
-        this.resourceNameValidator = resourceNameValidator;
+                               final ProtoValidatorFactory<Message> protoValidatorFactory,
+                               final DtoMapper<T> dtoMapper,
+                               final ProtoMapper<T, Message> protoMapper) {
+        this.resourceNameValidatorFactory = resourceNameValidatorFactory;
         this.resourceNameResolver = resourceNameResolver;
-        this.protoValidator = protoValidator;
+        this.protoValidatorFactory = protoValidatorFactory;
+        this.dtoMapper = dtoMapper;
         this.protoMapper = protoMapper;
     }
 
     @Override
-    public void validate(CreateRequest<R> request) throws StatusException {
-        // TODO: will also need to validate the name
-        // validate the resource id is expected -> resourceIdValidator, can just be resourseNameValidator
+    public void validate(CreateRequest<Message> request) throws StatusException {
+        // validate parent resource name if not top level resource
+        if (request.getParentNameOpt().isPresent()) {
+            ResourceNameValidator parentNameValidator = resourceNameValidatorFactory.getResourceNameValidator(
+                    Optional.of(ImmutableLinkedListNode.of(PARENT_NAME_FIELD)));
+            parentNameValidator.validateName(request.getParentNameOpt().get());
+        }
+
+        // validate the resource id is expected
+        ResourceNameValidator resourceNameValidator = resourceNameValidatorFactory.getResourceNameValidator(
+                Optional.of(ImmutableLinkedListNode.of(request.getIdFieldName())));
         resourceNameValidator.validateResourceId(request.getId());
-        // validate the resource name is expected
-        String resourceName = resourceNameResolver.resolveName(request.getParentNameOpt(), request.getId());
-        resourceNameValidator.validateName(resourceName); // make sure it matches pattern
-        // validate the fields in the proto -> this has to be the resourceValidator? or protoValidator
+
+        // validate the fields in the proto
+        ProtoValidator<Message> protoValidator = protoValidatorFactory.getProtoValidator(
+                Optional.of(ImmutableLinkedListNode.of(request.getResourceFieldName())));
         protoValidator.validate(request.getResource().get());
     }
 
     @Override
-    public M fromRequest(CreateRequest<R> request) {
+    public T fromRequest(CreateRequest<Message> request) {
         String resourceName = resourceNameResolver.resolveName(request.getParentNameOpt(), request.getId());
-        // will need to map the correct name, since proto mapper is expert in proto mapping
-        return withName(resourceName, protoMapper.fromProto(request.getResource().get()));
+        return dtoMapper.withName(protoMapper.fromProto(request.getResource().get()), resourceName);
     }
-
-    public abstract M withName(String name, M proto);
 }

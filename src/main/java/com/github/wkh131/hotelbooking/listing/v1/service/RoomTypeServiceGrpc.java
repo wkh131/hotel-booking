@@ -1,8 +1,17 @@
-package com.github.wkh131.hotelbooking.listing.v1;
+package com.github.wkh131.hotelbooking.listing.v1.service;
 
 import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
 import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.authz.AuthorizationService;
+import com.github.wkh131.hotelbooking.listing.v1.CreateRoomTypeRequest;
+import com.github.wkh131.hotelbooking.listing.v1.DeleteRoomTypeRequest;
+import com.github.wkh131.hotelbooking.listing.v1.GetRoomTypeRequest;
+import com.github.wkh131.hotelbooking.listing.v1.ListRoomTypesRequest;
+import com.github.wkh131.hotelbooking.listing.v1.ListRoomTypesResponse;
+import com.github.wkh131.hotelbooking.listing.v1.RoomType;
+import com.github.wkh131.hotelbooking.listing.v1.UpdateRoomTypeRequest;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.DefaultCreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DefaultDeleteResourceService;
@@ -10,13 +19,10 @@ import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DeleteReso
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.DefaultGetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.GetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.DefaultUpdateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.request.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.request.Resource;
-import com.github.wkh131.hotelbooking.listing.v1.common.request.UpdateRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.DefaultResourceNameExpert;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameExpert;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.proto.ProtoMapper;
+import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameExpertDep;
 import io.grpc.stub.StreamObserver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -43,15 +49,15 @@ public class RoomTypeServiceGrpc {
     public RoomTypeServiceGrpc(final AuthorizationService authorizationService,
                                final ModelDao<com.github.wkh131.hotelbooking.listing.model.room.type.RoomType> roomTypeDao) {
         RoomTypeProtoMapper roomTypeProtoMapper = new RoomTypeProtoMapper();
-        ResourceNameExpert resourceNameExpert = new DefaultResourceNameExpert(COLLECTION_NAME);
+        ResourceNameExpertDep resourceNameExpertDep = new DefaultResourceNameExpert(COLLECTION_NAME);
         this.getResourceService = new DefaultGetResourceService<>(authorizationService, roomTypeDao,
-                resourceNameExpert, roomTypeProtoMapper);
+                resourceNameExpertDep, roomTypeProtoMapper);
         this.createResourceService = new DefaultCreateResourceService<>(authorizationService, roomTypeDao,
-                resourceNameExpert, roomTypeProtoMapper);
+                resourceNameExpertDep, roomTypeProtoMapper);
         this.updateResourceService = new DefaultUpdateResourceService<>(authorizationService, roomTypeDao,
-                resourceNameExpert, roomTypeProtoMapper);
+                resourceNameExpertDep, roomTypeProtoMapper);
         this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, roomTypeDao,
-                resourceNameExpert);
+                resourceNameExpertDep);
     }
 
     public void getRoomType(GetRoomTypeRequest request, StreamObserver<RoomType> responseObserver) {
