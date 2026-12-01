@@ -2,9 +2,9 @@ package com.github.wkh131.hotelbooking.listing.v1.common.request;
 
 /**
  * A request that specifies a resource whose field name is also specified.
- * @param <R> the resource message.
+ * @param <Message> the resource message.
  */
-public interface ResourceRequest<R> {
+public interface ResourceRequest<Message> {
 
     /**
      * Gets the field name for the resource.
@@ -16,5 +16,5 @@ public interface ResourceRequest<R> {
      * Gets the resource.
      * @return the resource.
      */
-    Resource<R> getResource();
+    Resource<Message> getResource();
 }

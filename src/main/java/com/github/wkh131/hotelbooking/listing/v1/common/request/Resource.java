@@ -2,9 +2,9 @@ package com.github.wkh131.hotelbooking.listing.v1.common.request;
 
 /**
  * A resource as specified in REST architectural style.
- * @param <R> the type of the resource.
+ * @param <Message> the type of the resource.
  */
-public interface Resource<R> {
+public interface Resource<Message> {
 
     /**
      * Gets the unique name of the resource.
@@ -16,5 +16,5 @@ public interface Resource<R> {
      * Gets the resource.
      * @return the resource.
      */
-    R get();
+    Message get();
 }

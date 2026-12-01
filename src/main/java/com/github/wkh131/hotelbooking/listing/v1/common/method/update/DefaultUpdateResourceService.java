@@ -48,7 +48,7 @@ public class DefaultUpdateResourceService<T, Message> implements UpdateResourceS
 
                 // handle the update
                 if (resourceDao.update(rModel)) {
-                    responseObserver.onNext(requestMapper.toResponse(rModel));
+                    responseObserver.onNext(protoMapper.toProto(rModel));
                     responseObserver.onCompleted();
                 } else {
                     responseObserver.onError(Status.PERMISSION_DENIED.asRuntimeException());
