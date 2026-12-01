@@ -8,11 +8,12 @@ import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidatorF
 import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameResolver;
 import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameValidator;
 import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameValidatorFactory;
+import io.grpc.Status;
 import io.grpc.StatusException;
 
 import java.util.Optional;
 
-public class CreateRequestExpert<T, Message> implements CreateRequestValidator<Message>,
+class DefaultCreateRequestExpert<T, Message> implements CreateRequestValidator<Message>,
         CreateRequestMapper<T, Message> {
 
     private static final String PARENT_NAME_FIELD = "parent";
@@ -27,11 +28,11 @@ public class CreateRequestExpert<T, Message> implements CreateRequestValidator<M
 
     private final ProtoMapper<T, Message> protoMapper;
 
-    public CreateRequestExpert(final ResourceNameValidatorFactory resourceNameValidatorFactory,
-                               final ResourceNameResolver resourceNameResolver,
-                               final ProtoValidatorFactory<Message> protoValidatorFactory,
-                               final DtoMapper<T> dtoMapper,
-                               final ProtoMapper<T, Message> protoMapper) {
+    public DefaultCreateRequestExpert(final ResourceNameValidatorFactory resourceNameValidatorFactory,
+                                      final ResourceNameResolver resourceNameResolver,
+                                      final ProtoValidatorFactory<Message> protoValidatorFactory,
+                                      final DtoMapper<T> dtoMapper,
+                                      final ProtoMapper<T, Message> protoMapper) {
         this.resourceNameValidatorFactory = resourceNameValidatorFactory;
         this.resourceNameResolver = resourceNameResolver;
         this.protoValidatorFactory = protoValidatorFactory;
@@ -41,6 +42,11 @@ public class CreateRequestExpert<T, Message> implements CreateRequestValidator<M
 
     @Override
     public void validate(CreateRequest<Message> request) throws StatusException {
+        if (request.getResource().get() == null) {
+            String msg = String.format("%s is required", request.getResourceFieldName());
+            throw Status.INVALID_ARGUMENT.withDescription(msg).asException();
+        }
+
         // validate parent resource name if not top level resource
         if (request.getParentNameOpt().isPresent()) {
             ResourceNameValidator parentNameValidator = resourceNameValidatorFactory.getResourceNameValidator(

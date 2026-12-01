@@ -11,29 +11,19 @@ import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidatorF
 import com.google.type.PhoneNumber;
 import com.google.type.PostalAddress;
 import io.grpc.StatusException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
-public abstract class PartnerProtoExpert {
+abstract class PartnerProtoExpert {
 
     static final String RESOURCE_TYPE_NAME = "partner";
 
     static final String COLLECTION_NAME = "partners";
 
     @Component
-    public static class PartnerProtoValidatorFactory implements ProtoValidatorFactory<Partner> {
-
-        private final ProtoValidatorFactory<PostalAddress> addressProtoValidatorFactory;
-
-        private final ProtoValidatorFactory<PhoneNumber> phoneNumberProtoValidatorFactory;
-
-        public PartnerProtoValidatorFactory(final ProtoValidatorFactory<PostalAddress> addressProtoValidatorFactory,
-                                            final ProtoValidatorFactory<PhoneNumber> phoneNumberProtoValidatorFactory) {
-            this.addressProtoValidatorFactory = addressProtoValidatorFactory;
-            this.phoneNumberProtoValidatorFactory = phoneNumberProtoValidatorFactory;
-        }
+    public record PartnerProtoValidatorFactory(ProtoValidatorFactory<PostalAddress> addressProtoValidatorFactory,
+                                               ProtoValidatorFactory<PhoneNumber> phoneNumberProtoValidatorFactory) implements ProtoValidatorFactory<Partner> {
 
         @Override
         public ProtoValidator<Partner> getProtoValidator(Optional<ImmutableLinkedListNode<String>> fieldPathOpt) {
@@ -41,8 +31,7 @@ public abstract class PartnerProtoExpert {
                                                                                     f -> f.addFirst(RESOURCE_TYPE_NAME))
                                                                             .orElse(ImmutableLinkedListNode.of(
                                                                                     RESOURCE_TYPE_NAME));
-            return new PartnerProtoExpert(extendedFieldPath, addressProtoValidatorFactory,
-                    phoneNumberProtoValidatorFactory);
+            return new PartnerProtoValidator(extendedFieldPath);
         }
 
         private record PartnerProtoValidator(ImmutableLinkedListNode<String> fieldPath) implements ProtoValidator<Partner> {
@@ -55,18 +44,8 @@ public abstract class PartnerProtoExpert {
     }
 
     @Component
-    public static class PartnerProtoMapper implements ProtoMapper<PartnerDto, Partner> {
-
-        private final ProtoMapper<AddressLocation, PostalAddress> addressProtoMapper;
-
-        private final ProtoMapper<String, PhoneNumber> phoneNumberProtoMapper;
-
-        @Autowired
-        public PartnerProtoMapper(final ProtoMapper<AddressLocation, PostalAddress> addressProtoMapper,
-                                  final ProtoMapper<String, PhoneNumber> phoneNumberProtoMapper) {
-            this.addressProtoMapper = addressProtoMapper;
-            this.phoneNumberProtoMapper = phoneNumberProtoMapper;
-        }
+    public record PartnerProtoMapper(ProtoMapper<AddressLocation, PostalAddress> addressProtoMapper,
+                                     ProtoMapper<String, PhoneNumber> phoneNumberProtoMapper) implements ProtoMapper<PartnerDto, Partner> {
 
         @Override
         public PartnerDto fromProto(Partner proto) {

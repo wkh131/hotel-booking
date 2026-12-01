@@ -4,14 +4,14 @@ import io.grpc.stub.StreamObserver;
 
 /**
  * Handles get resource methods.
- * @param <R> the type of the resource message.
+ * @param <Message> the type of the resource message.
  */
-public interface GetResourceService<R> {
+public interface GetResourceService<Message> {
 
     /**
      * Handles the get method.
      * @param request the request to handle.
      * @param responseObserver observer for providing responses or errors.
      */
-    void get(GetRequest request, StreamObserver<R> responseObserver);
+    void get(GetRequest request, StreamObserver<Message> responseObserver);
 }

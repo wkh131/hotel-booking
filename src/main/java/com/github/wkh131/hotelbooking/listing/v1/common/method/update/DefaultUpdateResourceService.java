@@ -9,7 +9,7 @@ import io.grpc.Status;
 import io.grpc.StatusException;
 import io.grpc.stub.StreamObserver;
 
-public class DefaultUpdateResourceService<T, Message> implements UpdateResourceService<Message> {
+class DefaultUpdateResourceService<T, Message> implements UpdateResourceService<Message> {
 
     private final AuthorizationService authorizationService;
 

@@ -1,9 +1,6 @@
-package com.github.wkh131.hotelbooking.listing.v1.common.validation.proto;
+package com.github.wkh131.hotelbooking.listing.v1.common.dtoproto;
 
 import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
-import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
-import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidator;
-import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidatorFactory;
 import com.google.type.PhoneNumber;
 import io.grpc.StatusException;
 import org.springframework.stereotype.Component;
@@ -13,8 +10,7 @@ import java.util.Optional;
 /**
  * Validates and maps phone numbers.
  */
-@Component
-public class PhoneNumberExpert {
+public abstract class PhoneNumberExpert {
 
     @Component
     public static class PhoneNumberProtoValidatorFactory implements ProtoValidatorFactory<PhoneNumber> {

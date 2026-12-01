@@ -9,7 +9,7 @@ import com.github.wkh131.hotelbooking.listing.v1.common.request.ResourceRequest;
  * messages to this generic one. It is assumed that the user of this request will do common validations of
  * these fields.
  *
- * @param <R> the resource message that will be updated.
+ * @param <Message> the resource message that will be updated.
  */
-public interface UpdateRequest<R> extends ResourceRequest<R> {
+public interface UpdateRequest<Message> extends ResourceRequest<Message> {
 }

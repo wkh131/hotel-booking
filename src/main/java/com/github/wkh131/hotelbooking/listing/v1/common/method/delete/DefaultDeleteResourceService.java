@@ -12,18 +12,18 @@ import io.grpc.stub.StreamObserver;
 
 import java.util.Optional;
 
-public class DefaultDeleteResourceService<M> implements DeleteResourceService {
+public class DefaultDeleteResourceService<T> implements DeleteResourceService {
 
     private static final String NAME_FIELD = "name";
 
     private final AuthorizationService authorizationService;
 
-    private final ModelDao<M> resourceDao;
+    private final ModelDao<T> resourceDao;
 
     private final ResourceNameValidatorFactory resourceNameValidatorFactory;
 
     public DefaultDeleteResourceService(final AuthorizationService authorizationService,
-                                        final ModelDao<M> resourceDao,
+                                        final ModelDao<T> resourceDao,
                                         final ResourceNameValidatorFactory resourceNameValidatorFactory) {
         this.authorizationService = authorizationService;
         this.resourceDao = resourceDao;

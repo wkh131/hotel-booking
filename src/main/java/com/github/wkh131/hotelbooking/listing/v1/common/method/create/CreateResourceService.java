@@ -4,14 +4,14 @@ import io.grpc.stub.StreamObserver;
 
 /**
  * Handles create resource methods.
- * @param <Proto> the type of the resource message.
+ * @param <Message> the type of the resource message.
  */
-public interface CreateResourceService<Proto> {
+public interface CreateResourceService<Message> {
 
     /**
      * Handles the create method.
      * @param request the request to handle.
      * @param responseObserver observer for providing responses or errors.
      */
-    void create(CreateRequest<Proto> request, StreamObserver<Proto> responseObserver);
+    void create(CreateRequest<Message> request, StreamObserver<Message> responseObserver);
 }

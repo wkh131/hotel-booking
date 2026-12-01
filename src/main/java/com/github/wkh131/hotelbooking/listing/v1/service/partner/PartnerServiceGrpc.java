@@ -12,19 +12,15 @@ import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.DtoMapper;
 import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
 import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidatorFactory;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequestExpert;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.create.DefaultCreateResourceService;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceServiceFactory;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DefaultDeleteResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DeleteResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.DefaultGetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.GetResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.update.DefaultUpdateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateRequestValidator;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameExpert;
-import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameResolver;
+import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateResourceServiceFactory;
 import com.github.wkh131.hotelbooking.listing.v1.common.name.ResourceNameValidatorFactory;
 import com.github.wkh131.hotelbooking.listing.v1.common.request.Resource;
 import io.grpc.stub.StreamObserver;
@@ -53,22 +49,25 @@ public class PartnerServiceGrpc {
 
     @Autowired
     public PartnerServiceGrpc(final AuthorizationService authorizationService,
+                              final CreateResourceServiceFactory createResourceServiceFactory,
+                              final UpdateResourceServiceFactory updateResourceServiceFactory,
                               final ModelDao<PartnerDto> partnerDao,
-                              final ProtoValidatorFactory<Partner> partnerProtoValidatorFactory,
+                              final ProtoValidatorFactory<Partner> protoValidatorFactory,
                               final ResourceNameValidatorFactory resourceNameValidatorFactory,
-                              final ProtoMapper<PartnerDto, Partner> partnerProtoMapper) {
+                              final ProtoMapper<PartnerDto, Partner> protoMapper) {
         this.getResourceService = new DefaultGetResourceService<>(authorizationService, partnerDao,
-                resourceNameValidatorFactory, partnerProtoMapper);
-        ResourceNameResolver resourceNameResolver = new ResourceNameExpert.DefaultResourceNameResolver(
-                COLLECTION_NAME);
-        CreateRequestExpert<PartnerDto, Partner> createRequestExpert = new CreateRequestExpert<>(
-                resourceNameValidatorFactory, resourceNameResolver, partnerProtoValidatorFactory,
-                new PartnerDtoMapper(), partnerProtoMapper);
-        this.createResourceService = new DefaultCreateResourceService<>(authorizationService, partnerDao,
-                createRequestExpert, createRequestExpert, resourceNameResolver, partnerProtoMapper);
-        this.updateResourceService = new DefaultUpdateResourceService<>(authorizationService, partnerDao);
-        UpdateRequestValidator updateRequestValidator;
-        this.deleteResourceService = new DefaultDeleteResourceService<>();
+                resourceNameValidatorFactory, protoMapper);
+        this.createResourceService = createResourceServiceFactory.getCreateResourceService(COLLECTION_NAME,
+                partnerDao, protoValidatorFactory, protoMapper, new DtoMapper<PartnerDto>() {
+                    @Override
+                    public PartnerDto withName(PartnerDto rModel, String name) {
+                        return rModel;
+                    }
+                });
+        this.updateResourceService = updateResourceServiceFactory.getCreateResourceService(partnerDao,
+                protoMapper);
+        this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, partnerDao,
+                resourceNameValidatorFactory);
     }
 
     public void getPartner(GetPartnerRequest request, StreamObserver<Partner> responseObserver) {
@@ -76,78 +75,67 @@ public class PartnerServiceGrpc {
     }
 
     public void createPartner(CreatePartnerRequest request, StreamObserver<Partner> responseObserver) {
-        createResourceService.create(new PartnerCreateRequest(request), responseObserver);
+        createResourceService.create(new CreateRequest<>() {
+            @Override
+            public Optional<String> getParentNameOpt() {
+                // no parent node for partners
+                return Optional.empty();
+            }
+
+            @Override
+            public String getId() {
+                return request.getPartnerId();
+            }
+
+            @Override
+            public String getResourceFieldName() {
+                return RESOURCE_TYPE_NAME;
+            }
+
+            @Override
+            public Resource<Partner> getResource() {
+                return new Resource<>() {
+                    @Override
+                    public String getName() {
+                        return request.getPartner().getName();
+                    }
+
+                    @Override
+                    public Partner get() {
+                        return request.getPartner();
+                    }
+                };
+            }
+        }, responseObserver);
     }
 
     public void updatePartner(@NonNull UpdatePartnerRequest request,
                               StreamObserver<Partner> responseObserver) {
-        updateResourceService.update(new PartnerUpdateRequest(request), responseObserver);
+        updateResourceService.update(new UpdateRequest<>() {
+            @Override
+            public String getResourceFieldName() {
+                return RESOURCE_TYPE_NAME;
+            }
+
+            @Override
+            public Resource<Partner> getResource() {
+                return new Resource<>() {
+                    @Override
+                    public @NonNull String getName() {
+                        return request.getPartner().getName();
+                    }
+
+                    @Override
+                    public Partner get() {
+                        return request.getPartner();
+                    }
+                };
+            }
+        }, responseObserver);
     }
 
     public void deletePartner(DeletePartnerRequest request,
                               StreamObserver<com.google.protobuf.Empty> responseObserver) {
         deleteResourceService.delete(request::getName, responseObserver);
-    }
-
-    private record PartnerDtoMapper() implements DtoMapper<PartnerDto> {
-        @Override
-        public PartnerDto withName(PartnerDto rModel, String name) {
-            return rModel;
-        }
-    }
-
-    private record PartnerCreateRequest(CreatePartnerRequest request) implements CreateRequest<Partner> {
-        @Override
-        public Optional<String> getParentNameOpt() {
-            // no parent node for partners
-            return Optional.empty();
-        }
-
-        @Override
-        public String getId() {
-            return request.getPartnerId();
-        }
-
-        @Override
-        public String getResourceFieldName() {
-            return RESOURCE_TYPE_NAME;
-        }
-
-        @Override
-        public Resource<Partner> getResource() {
-            return new Resource<>() {
-                @Override
-                public String getName() {
-                    return request.getPartner().getName();
-                }
-
-                @Override
-                public Partner get() {
-                    return request.getPartner();
-                }
-            };
-        }
-    }
-
-    private record PartnerUpdateRequest(UpdatePartnerRequest request) implements UpdateRequest<Partner> {
-        @Override
-        public String getResourceFieldName() {
-            return RESOURCE_TYPE_NAME;
-        }
-
-        @Override
-        public Resource<Partner> getResource() {
-            return new Resource<>() {
-                @Override
-                public @NonNull String getName() {
-                    return request.getPartner().getName();
-                }
-
-                @Override
-                public Partner get() {
-                    return request.getPartner();
-                }
-            };
-        }
     }
 }

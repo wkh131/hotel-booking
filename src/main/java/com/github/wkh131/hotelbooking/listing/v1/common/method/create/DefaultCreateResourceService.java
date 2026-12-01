@@ -14,7 +14,7 @@ import io.grpc.stub.StreamObserver;
  * @param <T> the domain model object type corresponding to the resource.
  * @param <Message> the resource message type.
  */
-public class DefaultCreateResourceService<T, Message> implements CreateResourceService<Message> {
+class DefaultCreateResourceService<T, Message> implements CreateResourceService<Message> {
 
     private final AuthorizationService authorizationService;
 

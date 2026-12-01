@@ -1,6 +1,5 @@
-package com.github.wkh131.hotelbooking.listing.v1.service;
+package com.github.wkh131.hotelbooking.listing.v1.service.room.type;
 
-import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
 import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.model.authz.AuthorizationService;
 import com.github.wkh131.hotelbooking.listing.v1.CreateRoomTypeRequest;
@@ -10,19 +9,13 @@ import com.github.wkh131.hotelbooking.listing.v1.ListRoomTypesRequest;
 import com.github.wkh131.hotelbooking.listing.v1.ListRoomTypesResponse;
 import com.github.wkh131.hotelbooking.listing.v1.RoomType;
 import com.github.wkh131.hotelbooking.listing.v1.UpdateRoomTypeRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.create.DefaultCreateResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DefaultDeleteResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.delete.DeleteResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.get.DefaultGetResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.get.GetResourceService;
-import com.github.wkh131.hotelbooking.listing.v1.common.method.update.DefaultUpdateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.update.UpdateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.request.Resource;
-import com.github.wkh131.hotelbooking.listing.v1.common.validation.name.ResourceNameExpertDep;
 import io.grpc.stub.StreamObserver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -37,27 +30,31 @@ public class RoomTypeServiceGrpc {
 
     private static final String COLLECTION_NAME = "partners";
 
-    private final GetResourceService<RoomType> getResourceService;
+    private final GetResourceService<RoomType> getResourceService = null;
 
-    private final CreateResourceService<RoomType> createResourceService;
+    private final CreateResourceService<RoomType> createResourceService = null;
 
-    private final UpdateResourceService<RoomType> updateResourceService;
+    private final UpdateResourceService<RoomType> updateResourceService = null;
 
-    private final DeleteResourceService deleteResourceService;
+    private final DeleteResourceService deleteResourceService = null;
 
     @Autowired
     public RoomTypeServiceGrpc(final AuthorizationService authorizationService,
                                final ModelDao<com.github.wkh131.hotelbooking.listing.model.room.type.RoomType> roomTypeDao) {
-        RoomTypeProtoMapper roomTypeProtoMapper = new RoomTypeProtoMapper();
-        ResourceNameExpertDep resourceNameExpertDep = new DefaultResourceNameExpert(COLLECTION_NAME);
-        this.getResourceService = new DefaultGetResourceService<>(authorizationService, roomTypeDao,
-                resourceNameExpertDep, roomTypeProtoMapper);
-        this.createResourceService = new DefaultCreateResourceService<>(authorizationService, roomTypeDao,
-                resourceNameExpertDep, roomTypeProtoMapper);
-        this.updateResourceService = new DefaultUpdateResourceService<>(authorizationService, roomTypeDao,
-                resourceNameExpertDep, roomTypeProtoMapper);
-        this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, roomTypeDao,
-                resourceNameExpertDep);
+        //        RoomTypeProtoMapper roomTypeProtoMapper = new RoomTypeProtoMapper();
+        //        ResourceNameExpertDep resourceNameExpertDep = new DefaultResourceNameExpert
+        //        (COLLECTION_NAME);
+        //        this.getResourceService = new DefaultGetResourceService<>(authorizationService, roomTypeDao,
+        //                resourceNameExpertDep, roomTypeProtoMapper);
+        //        this.createResourceService = new DefaultCreateResourceService<>(authorizationService,
+        //        roomTypeDao,
+        //                resourceNameExpertDep, roomTypeProtoMapper);
+        //        this.updateResourceService = new DefaultUpdateResourceService<>(authorizationService,
+        //        roomTypeDao,
+        //                resourceNameExpertDep, roomTypeProtoMapper);
+        //        this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService,
+        //        roomTypeDao,
+        //                resourceNameExpertDep);
     }
 
     public void getRoomType(GetRoomTypeRequest request, StreamObserver<RoomType> responseObserver) {
@@ -131,17 +128,19 @@ public class RoomTypeServiceGrpc {
         deleteResourceService.delete(request::getName, responseObserver);
     }
 
-    private static class RoomTypeProtoMapper implements ProtoMapper<com.github.wkh131.hotelbooking.listing.model.room.type.RoomType, RoomType> {
-
-        @Override
-        public com.github.wkh131.hotelbooking.listing.model.room.type.RoomType fromProto(RoomType proto,
-                                                                                         Optional<ImmutableLinkedListNode<String>> fieldPathOpt) {
-            return null;
-        }
-
-        @Override
-        public RoomType toProto(com.github.wkh131.hotelbooking.listing.model.room.type.RoomType rModel) {
-            return null;
-        }
-    }
+    //    private static class RoomTypeProtoMapper implements ProtoMapper<com.github.wkh131.hotelbooking
+    //    .listing.model.room.type.RoomType, RoomType> {
+    //
+    //        @Override
+    //        public com.github.wkh131.hotelbooking.listing.model.room.type.RoomType fromProto(RoomType proto,
+    //                                                                                         Optional<ImmutableLinkedListNode<String>> fieldPathOpt) {
+    //            return null;
+    //        }
+    //
+    //        @Override
+    //        public RoomType toProto(com.github.wkh131.hotelbooking.listing.model.room.type.RoomType
+    //        rModel) {
+    //            return null;
+    //        }
+    //    }
 }

@@ -2,12 +2,12 @@ package com.github.wkh131.hotelbooking.listing.v1;
 
 import com.github.wkh131.hotelbooking.listing.v1.service.AmenityServiceGrpc;
 import com.github.wkh131.hotelbooking.listing.v1.service.HotelPolicyServiceGrpc;
-import com.github.wkh131.hotelbooking.listing.v1.service.HotelServiceGrpc;
 import com.github.wkh131.hotelbooking.listing.v1.service.PhotoServiceGrpc;
 import com.github.wkh131.hotelbooking.listing.v1.service.PolicyTypeServiceGrpc;
-import com.github.wkh131.hotelbooking.listing.v1.service.RoomTypeOverrideServiceGrpc;
-import com.github.wkh131.hotelbooking.listing.v1.service.RoomTypeServiceGrpc;
+import com.github.wkh131.hotelbooking.listing.v1.service.hotel.HotelServiceGrpc;
 import com.github.wkh131.hotelbooking.listing.v1.service.partner.PartnerServiceGrpc;
+import com.github.wkh131.hotelbooking.listing.v1.service.room.override.RoomTypeOverrideServiceGrpc;
+import com.github.wkh131.hotelbooking.listing.v1.service.room.type.RoomTypeServiceGrpc;
 import io.grpc.stub.StreamObserver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.grpc.server.service.GrpcService;

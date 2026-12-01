@@ -1,10 +1,7 @@
-package com.github.wkh131.hotelbooking.listing.v1.common.validation.proto;
+package com.github.wkh131.hotelbooking.listing.v1.common.dtoproto;
 
 import com.github.wkh131.hotelbooking.listing.model.ImmutableLinkedListNode;
 import com.github.wkh131.hotelbooking.listing.model.contact.AddressLocation;
-import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
-import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidator;
-import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidatorFactory;
 import com.google.type.PostalAddress;
 import io.grpc.StatusException;
 import org.springframework.stereotype.Component;
@@ -16,7 +13,7 @@ import java.util.function.Predicate;
 /**
  * Validates and maps addresses.
  */
-public class AddressProtoExpert {
+public abstract class AddressProtoExpert {
 
     @Component
     public static class AddressProtoValidatorFactory implements ProtoValidatorFactory<PostalAddress> {

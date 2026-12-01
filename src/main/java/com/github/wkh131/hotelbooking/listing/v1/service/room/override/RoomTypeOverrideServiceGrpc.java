@@ -1,4 +1,4 @@
-package com.github.wkh131.hotelbooking.listing.v1.service;
+package com.github.wkh131.hotelbooking.listing.v1.service.room.override;
 
 import com.github.wkh131.hotelbooking.listing.model.ModelDao;
 import com.github.wkh131.hotelbooking.listing.v1.CreateRoomTypeOverrideRequest;

@@ -11,9 +11,9 @@ import java.util.Optional;
  * messages to this generic one. It is assumed that the user of this request will do common validations of
  * these fields.
  *
- * @param <R> the resource message that will be created.
+ * @param <Message> the resource message that will be created.
  */
-public interface CreateRequest<R> extends ResourceRequest<R> {
+public interface CreateRequest<Message> extends ResourceRequest<Message> {
 
     /**
      * Gets the unique ID of the parent under which the resource will be added. The optional can be
