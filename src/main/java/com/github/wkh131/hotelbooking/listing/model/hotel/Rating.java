@@ -5,5 +5,5 @@ package com.github.wkh131.hotelbooking.listing.model.hotel;
  * @param value the rating value.
  * @param outOf what the rating is out of.
  */
-public record Rating(double value, double outOf) {
+public record Rating(String resourceName, double value, double outOf) {
 }

@@ -23,7 +23,7 @@ public abstract class PhoneNumberExpert {
         private record PhoneNumberProtoValidator(Optional<ImmutableLinkedListNode<String>> fieldPathOpt) implements ProtoValidator<PhoneNumber> {
             @Override
             public void validate(PhoneNumber proto) throws StatusException {
-                new PhoneNumberProtoMapper().fromProto(proto);
+                // TODO: add validation
             }
         }
     }

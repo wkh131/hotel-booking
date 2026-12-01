@@ -10,6 +10,7 @@ import com.github.wkh131.hotelbooking.listing.v1.HotelRating;
 import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
 import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidator;
 import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidatorFactory;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ResourceMapper;
 import com.google.type.LatLng;
 import com.google.type.PhoneNumber;
 import com.google.type.PostalAddress;
@@ -50,7 +51,7 @@ abstract class HotelProtoExpert {
     public record HotelProtoMapper(ProtoMapper<AddressLocation, PostalAddress> addressProtoMapper,
                                    ProtoMapper<GeoLocation, LatLng> coordsProtoMapper,
                                    ProtoMapper<String, PhoneNumber> phoneNumberProtoMapper,
-                                   ProtoMapper<Rating, HotelRating> ratingsProtoMapper) implements ProtoMapper<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel, Hotel> {
+                                   ProtoMapper<Rating, HotelRating> ratingsProtoMapper) implements ResourceMapper<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel, Hotel> {
 
         @Override
         public com.github.wkh131.hotelbooking.listing.model.hotel.Hotel fromProto(Hotel proto) {
@@ -78,6 +79,11 @@ abstract class HotelProtoExpert {
                         //.setAmenities()
                         .setRating(ratingsProtoMapper.toProto(rModel.rating()))
                         .build();
+        }
+
+        @Override
+        public Hotel withName(Hotel proto, String name) {
+            return proto.newBuilderForType().setName(name).build();
         }
     }
 }

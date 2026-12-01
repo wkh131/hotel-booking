@@ -60,7 +60,7 @@ public class SpringJdbcHotelDao implements ModelDao<Hotel> {
             float longitude = resultSet.getFloat("longitude");
             float ratingValue = resultSet.getFloat("rating_value");
             float ratingOutOf = resultSet.getFloat("rating_out_of");
-            Rating rating = new Rating(ratingValue, ratingOutOf);
+            Rating rating = new Rating("", ratingValue, ratingOutOf);
             return new Hotel(id, partnerResourceName, title,
                     new AddressLocation(addressLine, locality, countryCode, countryCode1, postalCode),
                     new GeoLocation(latitude, longitude), new Contact(phoneNumber, emailAddress), rating);

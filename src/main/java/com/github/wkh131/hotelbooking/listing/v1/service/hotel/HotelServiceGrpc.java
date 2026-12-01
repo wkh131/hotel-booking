@@ -9,9 +9,8 @@ import com.github.wkh131.hotelbooking.listing.v1.Hotel;
 import com.github.wkh131.hotelbooking.listing.v1.SearchHotelsRequest;
 import com.github.wkh131.hotelbooking.listing.v1.SearchHotelsResponse;
 import com.github.wkh131.hotelbooking.listing.v1.UpdateHotelRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.DtoMapper;
-import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
 import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidatorFactory;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ResourceMapper;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceServiceFactory;
@@ -49,26 +48,19 @@ public class HotelServiceGrpc {
 
     @Autowired
     public HotelServiceGrpc(final AuthorizationService authorizationService,
-                            final CreateResourceServiceFactory createResourceServiceFactory,
-                            final UpdateResourceServiceFactory updateResourceServiceFactory,
+                            final CreateResourceServiceFactory<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel, Hotel> createResourceServiceFactory,
+                            final UpdateResourceServiceFactory<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel, Hotel> updateResourceServiceFactory,
                             final ModelDao<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel> hotelDao,
                             final ProtoValidatorFactory<Hotel> protoValidatorFactory,
                             final ResourceNameValidatorFactory resourceNameValidatorFactory,
-                            final ProtoMapper<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel,
-                                    Hotel> protoMapper) {
+                            final ResourceMapper<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel,
+                                    Hotel> resourceMapper) {
         this.getResourceService = new DefaultGetResourceService<>(authorizationService, hotelDao,
-                resourceNameValidatorFactory, protoMapper);
+                resourceNameValidatorFactory, resourceMapper);
         this.createResourceService = createResourceServiceFactory.getCreateResourceService(COLLECTION_NAME,
-                hotelDao, protoValidatorFactory, protoMapper,
-                new DtoMapper<com.github.wkh131.hotelbooking.listing.model.hotel.Hotel>() {
-                    @Override
-                    public com.github.wkh131.hotelbooking.listing.model.hotel.Hotel withName(com.github.wkh131.hotelbooking.listing.model.hotel.Hotel rModel,
-                                                                                             String name) {
-                        return null;
-                    }
-                });
+                hotelDao, protoValidatorFactory, resourceMapper);
         this.updateResourceService = updateResourceServiceFactory.getCreateResourceService(hotelDao,
-                protoMapper);
+                resourceMapper);
         this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, hotelDao,
                 resourceNameValidatorFactory);
     }

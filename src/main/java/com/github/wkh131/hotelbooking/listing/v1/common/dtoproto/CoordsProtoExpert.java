@@ -34,13 +34,15 @@ public abstract class CoordsProtoExpert {
 
         @Override
         public GeoLocation fromProto(LatLng proto) {
-            // TODO: add validation
-            return new GeoLocation(0.0, 0.0);
+            return new GeoLocation(proto.getLatitude(), proto.getLongitude());
         }
 
         @Override
         public LatLng toProto(GeoLocation rModel) {
-            return LatLng.newBuilder().build();
+            return LatLng.newBuilder()
+                         .setLatitude(rModel.latitude())
+                         .setLongitude(rModel.longitude())
+                         .build();
         }
     }
 }

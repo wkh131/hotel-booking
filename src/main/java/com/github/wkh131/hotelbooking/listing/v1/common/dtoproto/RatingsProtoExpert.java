@@ -13,6 +13,8 @@ import java.util.Optional;
  */
 public abstract class RatingsProtoExpert {
 
+    static final String RESOURCE_TYPE_NAME = "rating";
+
     @Component
     public static class RatingsProtoValidatorFactory implements ProtoValidatorFactory<HotelRating> {
 
@@ -24,23 +26,32 @@ public abstract class RatingsProtoExpert {
         private record RatingsProtoValidator(Optional<ImmutableLinkedListNode<String>> fieldPathOpt) implements ProtoValidator<HotelRating> {
             @Override
             public void validate(HotelRating proto) throws StatusException {
-                new RatingsProtoMapper().fromProto(proto);
+                // TODO: add validation
+                //  can we just ensure that the name is required here
             }
         }
     }
 
     @Component
-    public record RatingsProtoMapper() implements ProtoMapper<Rating, HotelRating> {
+    public record RatingsProtoMapper() implements ResourceMapper<Rating, HotelRating> {
 
         @Override
         public Rating fromProto(HotelRating proto) {
-            // TODO: add validation
-            return new Rating(0.0, 0.0);
+            return new Rating(proto.getName(), proto.getRating(), proto.getOutOf());
         }
 
         @Override
         public HotelRating toProto(Rating rModel) {
-            return HotelRating.newBuilder().build();
+            return HotelRating.newBuilder()
+                              .setName(rModel.resourceName())
+                              .setRating(rModel.value())
+                              .setOutOf(rModel.outOf())
+                              .build();
+        }
+
+        @Override
+        public HotelRating withName(HotelRating proto, String name) {
+            return proto.newBuilderForType().setName(name).build();
         }
     }
 }

@@ -8,9 +8,8 @@ import com.github.wkh131.hotelbooking.listing.v1.DeletePartnerRequest;
 import com.github.wkh131.hotelbooking.listing.v1.GetPartnerRequest;
 import com.github.wkh131.hotelbooking.listing.v1.Partner;
 import com.github.wkh131.hotelbooking.listing.v1.UpdatePartnerRequest;
-import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.DtoMapper;
-import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoMapper;
 import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ProtoValidatorFactory;
+import com.github.wkh131.hotelbooking.listing.v1.common.dtoproto.ResourceMapper;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateRequest;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceService;
 import com.github.wkh131.hotelbooking.listing.v1.common.method.create.CreateResourceServiceFactory;
@@ -49,23 +48,18 @@ public class PartnerServiceGrpc {
 
     @Autowired
     public PartnerServiceGrpc(final AuthorizationService authorizationService,
-                              final CreateResourceServiceFactory createResourceServiceFactory,
-                              final UpdateResourceServiceFactory updateResourceServiceFactory,
+                              final CreateResourceServiceFactory<PartnerDto, Partner> createResourceServiceFactory,
+                              final UpdateResourceServiceFactory<PartnerDto, Partner> updateResourceServiceFactory,
                               final ModelDao<PartnerDto> partnerDao,
                               final ProtoValidatorFactory<Partner> protoValidatorFactory,
                               final ResourceNameValidatorFactory resourceNameValidatorFactory,
-                              final ProtoMapper<PartnerDto, Partner> protoMapper) {
+                              final ResourceMapper<PartnerDto, Partner> resourceMapper) {
         this.getResourceService = new DefaultGetResourceService<>(authorizationService, partnerDao,
-                resourceNameValidatorFactory, protoMapper);
+                resourceNameValidatorFactory, resourceMapper);
         this.createResourceService = createResourceServiceFactory.getCreateResourceService(COLLECTION_NAME,
-                partnerDao, protoValidatorFactory, protoMapper, new DtoMapper<PartnerDto>() {
-                    @Override
-                    public PartnerDto withName(PartnerDto rModel, String name) {
-                        return rModel;
-                    }
-                });
+                partnerDao, protoValidatorFactory, resourceMapper);
         this.updateResourceService = updateResourceServiceFactory.getCreateResourceService(partnerDao,
-                protoMapper);
+                resourceMapper);
         this.deleteResourceService = new DefaultDeleteResourceService<>(authorizationService, partnerDao,
                 resourceNameValidatorFactory);
     }

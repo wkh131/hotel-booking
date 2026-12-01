@@ -333,17 +333,17 @@ message Photo {
 message HotelRating {
   option (google.api.resource) = {
     type: "listing.hotelbooking.wkh131.github.com/HotelRating"
-    pattern: "partners/{partner}/hotels/{hotel}/value"
+    pattern: "partners/{partner}/hotels/{hotel}/rating"
   };
 
   // The resource name of the rating for a hotel.
   string name = 1 [(google.api.field_behavior) = IDENTIFIER];
 
   // The actual rating of this hotel.
-  float rating = 2 [(google.api.field_behavior) = REQUIRED];
+  double rating = 2 [(google.api.field_behavior) = REQUIRED];
 
   // The max value that the rating is out of.
-  float out_of = 3 [(google.api.field_behavior) = REQUIRED];
+  double out_of = 3 [(google.api.field_behavior) = REQUIRED];
 }
 
 // An official policy category.

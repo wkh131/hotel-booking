@@ -26,7 +26,7 @@ public abstract class AddressProtoExpert {
         private record AddressProtoValidator(Optional<ImmutableLinkedListNode<String>> fieldPathOpt) implements ProtoValidator<PostalAddress> {
             @Override
             public void validate(PostalAddress proto) throws StatusException {
-                new AddressProtoMapper().fromProto(proto);
+                // TODO: add validation
             }
         }
     }
